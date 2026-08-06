@@ -28,7 +28,7 @@ def search_users():
     """ Handles global user search and displays results. """
     page = request.args.get('page', 1, type=int)
     search_term = request.args.get('q', '').strip()
-    per_page = get_int_setting('default_items_per_page', ITEMS_PER_PAGE) # Use setting
+    per_page = ITEMS_PER_PAGE
 
     conn = None; cursor = None
     users = []; total_items = 0; total_pages = 0
