@@ -1,0 +1,41 @@
+{% extends "Admin_Portal/base_admin.html" %}
+
+{% block title %}Delete Patient - Pro Health Admin Portal{% endblock %}
+
+{% block header_icon %}<i class="fas fa-user-times fa-fw me-2"></i>{% endblock %}
+{% block header_title %}Delete Patient{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Patient Deletion</h5>
+            </div>
+            <div class="card-body">
+                <p class="fs-5">You are about to permanently delete the following patient account:</p>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item"><strong>Name:</strong> {{ patient.first_name }} {{ patient.last_name }}</li>
+                    <li class="list-group-item"><strong>Username:</strong> {{ patient.username }}</li>
+                    <li class="list-group-item"><strong>Email:</strong> {{ patient.email }}</li>
+                    <li class="list-group-item"><strong>User ID:</strong> {{ patient.user_id }}</li>
+                </ul>
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    <strong>This action cannot be undone.</strong> All associated records (appointments, diagnoses, medical history, messages) will be permanently deleted.
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ url_for('patient_management.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Cancel
+                </a>
+                <form method="POST" action="{{ url_for('patient_management.delete_patient', patient_id=patient.user_id) }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt me-1"></i> Yes, Delete Patient
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

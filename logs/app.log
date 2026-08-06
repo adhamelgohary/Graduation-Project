@@ -520,3 +520,38 @@ werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on 
 2026-04-17T00:24:56Z INFO app - Logging initialized at 2026-04-17T00:24:56.571455Z
 2026-04-17T00:24:57Z INFO app - Sentry initialized: http://d84b341b957c434e9cbfb93e6a702e93@glitchtip:8000/1
 2026-04-17T00:24:57Z INFO app - Starting Flask app on 0.0.0.0:54321 (Debug: False)
+2026-08-07T01:17:59Z INFO app - Logging initialized at 2026-08-06T22:17:59.759311Z
+2026-08-07T01:19:46Z INFO app - Logging initialized at 2026-08-06T22:19:46.311135Z
+2026-08-07T01:20:44Z INFO app - Logging initialized at 2026-08-06T22:20:44.840608Z
+2026-08-07T01:20:45Z ERROR app - Unhandled exception: Admin_Portal/Patients/delete_confirmation.html
+Traceback (most recent call last):
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "c:\Users\dell\Documents\GitHub\Graduation-Project-1\routes\Admin_Portal\Patient_Management.py", line 725, in delete_patient_form
+    return render_template('Admin_Portal/Patients/delete_confirmation.html', patient=patient)
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+                                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dell\AppData\Local\Programs\Python\Python313\Lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: Admin_Portal/Patients/delete_confirmation.html
+2026-08-07T01:21:45Z INFO app - Logging initialized at 2026-08-06T22:21:45.195217Z

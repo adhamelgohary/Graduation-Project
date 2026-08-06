@@ -18,15 +18,11 @@ module_logger = logging.getLogger(__name__)
 
 # --- Import Utility Functions ---
 try:
-    from utils.directory_configs import allowed_file 
-    # Assuming get_relative_upload_path is not used in this specific file directly for now.
-    # If generate_secure_filename_from_file is in directory_configs, use it.
-    # from utils.directory_configs import generate_secure_filename_from_file 
+    from routes.Doctor_Portal.utils import allowed_file
     module_logger.info("Successfully imported 'allowed_file' for vaccine_management.")
 except ImportError as e:
-    module_logger.critical(f"CRITICAL: Failed to import 'allowed_file' from directory_configs: {e}. Using basic fallback.", exc_info=True)
+    module_logger.warning(f"Could not import 'allowed_file' from Doctor_Portal.utils: {e}. Using inline fallback.")
     def allowed_file(filename, config_key='ALLOWED_IMAGE_EXTENSIONS'):
-        module_logger.error(f"FALLBACK allowed_file used for {filename} with key {config_key}!")
         basic_allowed = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
         return '.' in filename and filename.rsplit('.', 1)[1].lower() in basic_allowed
 
