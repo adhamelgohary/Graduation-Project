@@ -125,7 +125,6 @@ def is_safe_url(target):
         try:
             # Attempt to match the path part of the URL to known disallowed endpoints
             # This is a bit more robust than simple string matching of the full URL
-            from flask import match_ሶ_request
             rule, _ = current_app.url_map.bind_to_environ(request.environ).match(test_url.path)
             if rule in disallowed_endpoints:
                 current_app.logger.debug(f"is_safe_url: Denying redirect to auth endpoint: {test_url.path} (matched {rule})")

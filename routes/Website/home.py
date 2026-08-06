@@ -1,7 +1,8 @@
 # routes/Website/home.py
 
-from flask import Blueprint, render_template, current_app
+from flask import Blueprint, render_template, current_app, url_for
 import mysql.connector
+import os
 from db import get_db_connection # Assuming db.py has this function
 
 # Define the blueprint
@@ -48,7 +49,9 @@ def get_all_departments_from_db():
         for dept in results:
             db_image_path = dept.get('image_filename')
             if db_image_path:
-                dept['image_url'] = db_image_path
+                # db_image_path is just the filename — build the full static-relative path
+                relative_path = 'uploads/department_images/' + os.path.basename(db_image_path)
+                dept['image_url'] = relative_path
             else:
                 dept['image_url'] = placeholder_image_path
             departments_data.append(dept)
