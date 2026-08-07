@@ -3,26 +3,7 @@
 {% block title %}{{ form_title or 'Vaccine Form' }}{% endblock %}
 
 {% block head_extra %}
-<style>
-    .form-section {
-        margin-bottom: var(--spacing-lg);
-        padding-bottom: var(--spacing-md);
-        border-bottom: 1px dashed var(--color-border);
-    }
-    .form-section:last-of-type {
-        border-bottom: none;
-        margin-bottom: 0;
-    }
-    .form-section h3 {
-        font-size: 1.2rem;
-        color: var(--color-secondary);
-        margin-bottom: var(--spacing-md);
-    }
-    .required-field label::after {
-        content: " *";
-        color: var(--color-danger);
-    }
-</style>
+{# Styles loaded from Doctor_Portal/components.css via base.html #}
 {% endblock %}
 
 {% block content %}

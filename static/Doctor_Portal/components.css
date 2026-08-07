@@ -1,0 +1,212 @@
+/* ============================================================
+   Doctor Portal — Shared Component Styles
+   Replaces all inline <style> blocks across sub-templates
+   ============================================================ */
+
+/* ── Generic detail grid (vaccines, appointments, etc.) ─── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: .85rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.detail-label {
+  display: block;
+  font-size: .68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: #94a3b8; margin-bottom: .2rem;
+}
+.detail-value { font-size: .9rem; color: #0f172a; }
+.detail-item strong {
+  display: block; font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: #94a3b8; margin-bottom: .2rem;
+}
+
+/* ── Form section blocks (vaccines, symptoms, etc.) ─────── */
+.form-section {
+  background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.form-section h4, .form-section h3 {
+  font-size: .95rem; font-weight: 700; color: #0f172a;
+  display: flex; align-items: center; gap: .4rem;
+  margin: 0 0 1rem; padding-bottom: .6rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.form-section h4 i, .form-section h3 i { color: #0891b2; }
+
+/* ── Filter section (vaccine list, etc.) ────────────────── */
+.filter-section {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1rem 1.25rem;
+  margin-bottom: 1.1rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end;
+}
+.filter-section .form-group { margin: 0; flex: 1; min-width: 150px; }
+
+/* ── Category / vaccine cards ───────────────────────────── */
+.category-card {
+  display: flex; flex-direction: column;
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: transform .2s ease, box-shadow .2s ease;
+  height: 100%;
+}
+.category-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.09); }
+.category-card img.category-image {
+  width: 100%; height: 140px; object-fit: cover;
+}
+.category-card .card-body { flex: 1; display: flex; flex-direction: column; }
+.category-card .card-body h5 { font-size: .95rem; font-weight: 700; color: #0f172a; }
+
+/* ── Current image preview ──────────────────────────────── */
+.current-image-preview {
+  max-width: 180px; max-height: 140px;
+  border-radius: 8px; border: 1px solid #e2e8f0;
+  object-fit: contain; display: block; margin-top: .5rem;
+}
+
+/* ── Location cards ─────────────────────────────────────── */
+.location-card {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: box-shadow .2s ease;
+  position: relative; margin-bottom: 1rem;
+}
+.location-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+.location-card .location-name {
+  font-size: 1rem; font-weight: 700; color: #0f172a;
+  margin-bottom: .35rem; display: flex; align-items: center; gap: .5rem;
+}
+.location-card .location-name i { color: #0891b2; }
+.location-card .location-address {
+  font-size: .875rem; color: #64748b; margin-bottom: .75rem;
+  display: flex; align-items: flex-start; gap: .4rem;
+}
+.location-card .location-badge {
+  position: absolute; top: 1rem; right: 1rem;
+}
+.location-card .location-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* ── Settings tabs ──────────────────────────────────────── */
+.settings-nav .nav-link {
+  color: #475569; font-weight: 500;
+  border-radius: 8px; padding: .55rem 1rem;
+  margin-bottom: .25rem; transition: all .18s ease;
+  display: flex; align-items: center; gap: .5rem;
+}
+.settings-nav .nav-link:hover { background: #f1f5f9; color: #0891b2; }
+.settings-nav .nav-link.active {
+  background: #ecfeff; color: #0891b2; font-weight: 700;
+}
+.settings-nav .nav-link i { width: 1.2em; text-align: center; }
+.locked-field-note {
+  font-size: .75rem; color: #64748b;
+  display: flex; align-items: center; gap: .3rem;
+  margin-top: .25rem;
+}
+
+/* ── Patient profile details ────────────────────────────── */
+.patient-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: .85rem 1.25rem; margin-bottom: 1.25rem;
+}
+.patient-info-label {
+  font-size: .68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: #94a3b8; display: block; margin-bottom: .2rem;
+}
+.patient-info-value { font-size: .9rem; color: #0f172a; font-weight: 500; }
+
+/* ── Add-entry form blocks (patient profile tab) ─────────── */
+.add-entry-form-block {
+  background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem;
+}
+.add-entry-form-block h4 {
+  font-size: .95rem; font-weight: 700; color: #0f172a;
+  display: flex; align-items: center; gap: .4rem;
+  margin: 0 0 1rem; padding-bottom: .6rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.add-entry-form-block h4 i { color: #0891b2; }
+
+/* ── Symptom pages (use .main-container override) ────────── */
+.app-main-content .symptom-container { max-width: 1100px; }
+
+/* ── Notes column in history tables ────────────────────── */
+.notes-column {
+  max-width: 280px; white-space: pre-wrap;
+  word-break: break-word; font-size: .85em;
+}
+
+/* ── Availability management page ───────────────────────── */
+.availability-section-card {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+.availability-section-card h3 {
+  font-size: .95rem; font-weight: 700; color: #0f172a;
+  display: flex; align-items: center; gap: .4rem;
+  margin-bottom: 1rem; padding-bottom: .6rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.availability-section-card h3 i { color: #0891b2; }
+
+/* ── Diet plan cards ─────────────────────────────────────── */
+.diet-plan-card {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: box-shadow .2s ease;
+  display: flex; flex-direction: column;
+}
+.diet-plan-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
+.diet-plan-card .plan-name {
+  font-size: 1rem; font-weight: 700; color: #0f172a;
+  margin-bottom: .3rem;
+}
+.diet-plan-card .plan-meta { font-size: .8rem; color: #64748b; }
+.diet-plan-card .plan-actions { display: flex; gap: .4rem; margin-top: auto; padding-top: .9rem; }
+
+/* ── Messaging ───────────────────────────────────────────── */
+.chat-list-item {
+  display: flex; align-items: center; gap: .85rem;
+  padding: .85rem 1rem; border-bottom: 1px solid #f1f5f9;
+  cursor: pointer; transition: background .15s ease; text-decoration: none;
+}
+.chat-list-item:hover { background: #f8fafc; text-decoration: none; }
+.chat-list-item.unread { background: #ecfeff; }
+.chat-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: #ecfeff; color: #0891b2;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .9rem; flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+}
+.chat-info { flex: 1; min-width: 0; }
+.chat-name { font-weight: 700; font-size: .9rem; color: #0f172a; }
+.chat-preview { font-size: .8rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-meta { font-size: .75rem; color: #94a3b8; flex-shrink: 0; }
+
+/* Message bubbles */
+.message-bubble {
+  max-width: 68%; padding: .65rem .9rem;
+  border-radius: 14px; font-size: .875rem; line-height: 1.5;
+  position: relative; margin-bottom: .75rem;
+}
+.message-bubble.sent {
+  background: #0891b2; color: #fff; margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+.message-bubble.received {
+  background: #f1f5f9; color: #0f172a;
+  border-bottom-left-radius: 4px;
+}
+.message-time { font-size: .7rem; opacity: .7; margin-top: .3rem; display: block; }

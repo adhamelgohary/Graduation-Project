@@ -3,35 +3,7 @@
 {% block title %}Vaccine Categories{% endblock %}
 
 {% block head_extra %}
-<style>
-    .category-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%;
-    }
-    .category-card img.category-image {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        border-bottom: 1px solid var(--color-border-light, #eee); /* Fallback color */
-        margin-bottom: var(--spacing-md);
-    }
-    .category-card .card-body {
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-    }
-    .category-card .card-text {
-        flex-grow: 1;
-        margin-bottom: var(--spacing-md);
-    }
-    .vaccine-count {
-        font-size: 0.85rem;
-        color: var(--color-text-muted, #6c757d); /* Fallback color */
-        margin-top: var(--spacing-sm);
-    }
-</style>
+{# Styles loaded from Doctor_Portal/components.css via base.html #}
 {% endblock %}
 
 {% block content %}

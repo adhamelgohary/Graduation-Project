@@ -3,15 +3,7 @@
 {% block title %}{{ form_title or 'Vaccine Category Form' }}{% endblock %}
 
 {% block head_extra %}
-<style>
-    .current-image-preview {
-        max-width: 200px;
-        max-height: 150px;
-        border-radius: var(--border-radius); /* Assuming --border-radius is from your base.css */
-        margin-top: var(--spacing-sm); /* Assuming --spacing-sm is from your base.css */
-        border: 1px solid var(--color-border, #ccc); /* Assuming --color-border is from base.css */
-    }
-</style>
+{# Styles loaded from Doctor_Portal/components.css via base.html #}
 {% endblock %}
 
 {% block content %}
