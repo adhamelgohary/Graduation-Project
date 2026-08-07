@@ -1,206 +1,177 @@
-/* Base Variables (Ensure these are defined in base.css or here for standalone use) */
-/* It's often better practice to define variables in a base/global CSS file */
-/* but including them here ensures this file works if base.css doesn't have them */
-:root {
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
-    --spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --color-primary: #007bff; /* Example */
-    --color-secondary: #6c757d; /* Example */
-    --color-accent: #28a745;  /* Example */
-    --color-info: #17a2b8;    /* Example */
-    --color-warning: #ffc107; /* Example */
-    --color-danger: #dc3545;  /* Example */
-    --color-text: #212529;      /* Example */
-    --color-text-muted: #6c757d; /* Example */
-    --color-text-light: #ffffff; /* Example */
-    --border-radius: 0.25rem;   /* Example */
-}
+/* ============================================================
+   Doctor Portal — Dashboard CSS
+   ============================================================ */
 
-/* Utility classes often found in base.css, included here for completeness if needed */
-.mb-2 { margin-bottom: var(--spacing-sm); }
-.mb-3 { margin-bottom: var(--spacing-md); }
-.mt-2 { margin-top: var(--spacing-sm); }
-.mt-3 { margin-top: var(--spacing-md); }
-.p-3 { padding: var(--spacing-md); }
-.text-muted { color: var(--color-text-muted); }
-.text-center { text-align: center; }
-
-/* Dashboard Specific Styles */
-.dashboard-header h1 {
-    margin-bottom: var(--spacing-xs);
-}
-
+/* ── Summary Cards ──────────────────────────────────────── */
 .dashboard-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
 }
+
 .summary-card {
-    padding: var(--spacing-md);
-    border: 1px solid #e0e0e0;
-    border-radius: var(--border-radius);
-    background-color: #fff;
-    /* Add other card styles if needed */
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem 1.3rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
+.summary-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--brand-primary, #0891b2);
+  border-radius: 10px 10px 0 0;
+}
+.summary-card.card-teal::after   { background: #0891b2; }
+.summary-card.card-emerald::after{ background: #10b981; }
+.summary-card.card-violet::after { background: #7c3aed; }
+.summary-card.card-amber::after  { background: #d97706; }
+.summary-card.card-rose::after   { background: #e11d48; }
+.summary-card.card-sky::after    { background: #0284c7; }
+
+.summary-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+
+.summary-card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.card-teal   .summary-card-icon { background: #ecfeff; color: #0891b2; }
+.card-emerald .summary-card-icon{ background: #f0fdf4; color: #10b981; }
+.card-violet .summary-card-icon { background: #f5f3ff; color: #7c3aed; }
+.card-amber  .summary-card-icon { background: #fffbeb; color: #d97706; }
+.card-rose   .summary-card-icon { background: #fff1f2; color: #e11d48; }
+.card-sky    .summary-card-icon { background: #f0f9ff; color: #0284c7; }
+
 .summary-card h3 {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-    margin-bottom: var(--spacing-xs);
-    font-weight: 500;
-    text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin: 0;
 }
 .summary-card .summary-value {
-    font-size: 1.8rem;
-    font-weight: 600;
-    margin-bottom: var(--spacing-sm);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    line-height: 1.2;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
 }
- .summary-card .summary-value .badge {
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.2em 0.5em;
-    margin-left: var(--spacing-sm);
-    border-radius: var(--border-radius);
-    background-color: var(--color-danger); /* Example badge color */
-    color: var(--color-text-light);
- }
+.summary-card .summary-value .badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2em 0.55em;
+  border-radius: 20px;
+}
 .summary-card .card-link {
-    font-size: 0.85rem;
-    text-decoration: none;
-    color: var(--color-secondary);
-    font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-primary, #0891b2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
- .summary-card .card-link:hover {
-    color: var(--color-primary);
-    text-decoration: underline;
- }
+.summary-card .card-link:hover { text-decoration: underline; }
 
-/* Status Badges for appointments */
-.status-badge {
-    padding: 0.25em 0.6em;
-    font-size: 0.75rem;
-    font-weight: 700;
-    border-radius: 10px;
-    color: var(--color-text-light);
-    white-space: nowrap;
-    text-transform: capitalize;
-    display: inline-block;
-    line-height: 1.2;
-}
-.status-scheduled { background-color: var(--color-info); }
-.status-confirmed { background-color: var(--color-primary); }
-.status-completed { background-color: var(--color-accent); }
-.status-canceled, .status-cancelled { background-color: var(--color-secondary); } /* Handle both spellings */
-.status-no-show { background-color: var(--color-danger); }
-.status-rescheduled { background-color: var(--color-warning); color: var(--color-text); }
-
-/* Table styling */
-.table-responsive {
-    overflow-x: auto;
-    width: 100%;
-    margin-bottom: var(--spacing-md);
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-th, td {
-    padding: var(--spacing-sm) var(--spacing-md);
-    text-align: left;
-    border-bottom: 1px solid #e0e0e0;
-    vertical-align: middle;
-}
-th {
-    font-weight: 600;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-}
-tbody tr:hover {
-    background-color: #f8f9fa;
-}
-/* REMOVED: td .button-small */
-
-
+/* ── Dashboard Actions Grid ─────────────────────────────── */
 .dashboard-actions-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: var(--spacing-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.1rem;
 }
+
 .action-card {
-    padding: var(--spacing-md);
-    border: 1px solid #e0e0e0;
-    border-radius: var(--border-radius);
-    background-color: #fff;
-    /* Add other card styles if needed */
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 .action-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: var(--spacing-md);
-    font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }
-.form-group {
-    margin-bottom: var(--spacing-md);
-}
-.form-control {
-    display: block;
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    font-size: 1rem;
-    line-height: 1.5;
-    color: var(--color-text);
-    background-color: #fff;
-    border: 1px solid #ced4da;
-    border-radius: var(--border-radius);
-    box-sizing: border-box;
-}
-.quick-links {
-    list-style: none;
-    padding-left: 0;
-    margin-bottom: 0;
-}
- .quick-links li {
-    margin-bottom: var(--spacing-sm);
- }
- .quick-links a {
-    text-decoration: none;
-    color: var(--color-primary);
- }
- .quick-links a:hover {
-    text-decoration: underline;
- }
+.action-card h3 i { color: var(--brand-primary, #0891b2); }
 
- /* Responsive adjustments */
- @media (max-width: 768px) {
-    .summary-card .summary-value {
-        font-size: 1.5rem;
-    }
-    th, td {
-         padding: var(--spacing-sm);
-    }
- }
+/* ── Quick Links ────────────────────────────────────────── */
+.quick-links { list-style: none; padding: 0; margin: 0; }
+.quick-links li {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.5rem 0;
+}
+.quick-links li:last-child { border-bottom: none; }
+.quick-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #0f172a;
+  transition: color 0.15s ease;
+}
+.quick-links a i {
+  width: 1.4em;
+  text-align: center;
+  color: var(--brand-primary, #0891b2);
+  font-size: 0.85rem;
+}
+.quick-links a:hover { color: var(--brand-primary, #0891b2); text-decoration: none; }
 
- @media (max-width: 576px) {
-    .dashboard-summary-grid {
-        grid-template-columns: 1fr;
-    }
-     .dashboard-actions-grid {
-        grid-template-columns: 1fr;
-    }
- }
+/* ── Table in Dashboard ─────────────────────────────────── */
+.dashboard-table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+th, td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+th {
+  background: #f8fafc;
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+tbody tr:hover { background: #f8fafc; }
+tbody tr:last-child td { border-bottom: none; }
 
- /*
- The following rules related to button styling have been removed:
- - .button { ... }
- - .button:hover { ... }
- - .button i { ... }
- - .button-outline { ... }
- - .button-outline:hover { ... }
- - .button-small { ... }
- - td .button-small { ... } (Specifically targeting small buttons in tables)
- */
+/* ── Status badges (inline) ─────────────────────────────── */
+.status-badge {
+  padding: 0.28em 0.7em;
+  font-size: 0.72rem; font-weight: 700;
+  border-radius: 20px; white-space: nowrap;
+  display: inline-block; letter-spacing: 0.02em;
+}
+.status-scheduled   { background: #ecfeff; color: #0891b2; }
+.status-confirmed   { background: #eff6ff; color: #2563eb; }
+.status-completed   { background: #f0fdf4; color: #16a34a; }
+.status-canceled, .status-cancelled { background: #f1f5f9; color: #475569; }
+.status-no-show     { background: #fef2f2; color: #dc2626; }
+.status-rescheduled { background: #fffbeb; color: #d97706; }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .dashboard-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-actions-grid { grid-template-columns: 1fr; }
+  .summary-card .summary-value { font-size: 1.6rem; }
+}
+@media (max-width: 480px) {
+  .dashboard-summary-grid { grid-template-columns: 1fr; }
+}

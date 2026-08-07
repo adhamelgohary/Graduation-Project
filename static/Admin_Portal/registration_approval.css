@@ -1,0 +1,64 @@
+/* Admin Portal — Registration Approval */
+
+/* ── Status filter tabs ──────────────────────────────────── */
+.status-tabs {
+  display: flex; flex-wrap: wrap; gap: .3rem;
+  margin-bottom: 1.1rem;
+}
+.status-tabs a {
+  padding: .35rem .9rem;
+  font-size: .82rem; font-weight: 600;
+  border-radius: 20px; border: 1px solid #e2e8f0;
+  background: #f8fafc; color: #475569;
+  text-decoration: none; transition: all .18s ease;
+  display: inline-flex; align-items: center; gap: .3rem;
+}
+.status-tabs a:hover { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.status-tabs a.active-pending  { background: #fef9c3; color: #92400e; border-color: #fde68a; }
+.status-tabs a.active-approved { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+.status-tabs a.active-rejected { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+/* ── Status badges in table ──────────────────────────────── */
+.status-badge {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: .28em .7em; font-size: .72rem; font-weight: 700;
+  border-radius: 20px; white-space: nowrap;
+}
+.status-pending           { background: #fffbeb; color: #d97706; }
+.status-approved,
+.status-approved_user_created { background: #f0fdf4; color: #16a34a; }
+.status-rejected          { background: #fef2f2; color: #dc2626; }
+
+/* ── Table ───────────────────────────────────────────────── */
+.action-buttons { white-space: nowrap; text-align: right; }
+.action-buttons .btn { margin-left: .2rem; }
+.action-buttons .btn:first-child { margin-left: 0; }
+
+/* ── Search bar ──────────────────────────────────────────── */
+.search-add-container {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: .85rem 1.1rem;
+  margin-bottom: 1.1rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+}
+.search-container { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* ── No-results ──────────────────────────────────────────── */
+.no-results {
+  text-align: center; padding: 2.5rem 1rem;
+  background: #f8fafc; border: 1px dashed #e2e8f0;
+  border-radius: 10px; color: #94a3b8;
+}
+.no-results i { font-size: 2.5rem; margin-bottom: .75rem; opacity: .3; display: block; }
+
+/* ── Registration detail page ────────────────────────────── */
+.reg-info-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: .85rem 1.25rem; margin-bottom: 1.25rem;
+}
+.reg-label {
+  font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: #94a3b8; display: block; margin-bottom: .2rem;
+}
+.reg-value { font-size: .9rem; color: #0f172a; font-weight: 500; }

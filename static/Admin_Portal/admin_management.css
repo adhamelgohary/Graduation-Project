@@ -1,46 +1,41 @@
-/* static/css/admin_management.css */
-/* Inherits from base.css */
+/* Admin Portal — Admin Management */
 
-/* Flash Messages with Font Awesome Icons (Keep if desired) */
-/* Ensure Font Awesome is loaded in base_admin.html */
-.flash-container .alert-success::before { content: "\f00c "; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: 8px; }
-.flash-container .alert-danger::before { content: "\f071 "; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: 8px; }
-.flash-container .alert-warning::before { content: "\f06a "; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: 8px; }
-.flash-container .alert-info::before { content: "\f05a "; font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: 8px; }
+/* Sort links in table headers */
+.table thead th a {
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  transition: color .15s ease;
+}
+.table thead th a:hover { color: var(--brand-primary, #2563eb); }
+.sort-icon { opacity: .45; font-size: .75em; }
+.table thead th a:hover .sort-icon { opacity: 1; }
 
-/* Table Specifics */
-/* Base table styles come from base.css */
+/* Avatar */
+.avatar-sm {
+  width: 36px; height: 36px; border-radius: 50%;
+  object-fit: cover; border: 2px solid #e2e8f0;
+}
+.avatar-initials-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #eff6ff; color: #2563eb;
+  font-weight: 700; font-size: .82rem;
+  border: 2px solid #e2e8f0; flex-shrink: 0;
+}
+.name-column { display: flex; align-items: center; gap: .7rem; }
 
-/* Sorting links in table headers */
-.table thead th a.sort-link { /* Renamed from th a.sort-link for clarity */
-    text-decoration: none;
-    color: var(--heading-color); /* Use heading color */
-    display: inline-block;
-    transition: color 0.2s ease;
-}
-.table thead th a.sort-link:hover {
-    color: var(--primary-color);
-}
-/* Icons for sorting are expected to be added in the template now */
+/* Admin level badge */
+.admin-level-super   { background: #fef9c3; color: #92400e; padding: .25em .65em; border-radius: 20px; font-size: .72rem; font-weight: 700; }
+.admin-level-regular { background: #f1f5f9; color: #475569; padding: .25em .65em; border-radius: 20px; font-size: .72rem; font-weight: 700; }
 
-/* Action Buttons Spacing (Only if base .actions class isn't sufficient) */
-/* If using <td class="actions">, base.css might handle it. If not: */
-/*
-.table td .btn {
-    margin: 2px;
-}
-*/
+/* Delete confirmation */
+.delete-confirmation-details li { margin-bottom: .5rem; font-size: .95rem; }
+.delete-confirmation-details strong { color: #0f172a; }
 
-/* Specific styles for Role Management Table (if needed) */
-.role-management-table {
-    /* Add specific styles here if different from standard table */
-}
-
-/* Delete Confirmation Specifics (if any) */
-.delete-confirmation-details li {
-    margin-bottom: 0.5rem;
-    font-size: 1.05rem;
-}
-.delete-confirmation-details strong {
-    color: var(--dark-color);
-}
+/* Action buttons */
+.action-buttons { white-space: nowrap; text-align: right; }
+.action-buttons .btn { margin-left: .2rem; }
+.action-buttons .btn:first-child { margin-left: 0; }

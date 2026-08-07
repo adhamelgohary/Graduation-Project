@@ -6,24 +6,7 @@
 {% block header_title %}Manage Patients{% endblock %}
 
 {% block extra_css %}
-<style>
-    .table th a {
-        text-decoration: none;
-        color: inherit;
-    }
-    .table th a:hover {
-        color: #0d6efd; /* Bootstrap primary blue */
-    }
-    .sort-icon {
-        margin-left: 5px;
-    }
-    .action-buttons .btn {
-        margin-right: 0.25rem;
-    }
-    .action-buttons .btn:last-child {
-        margin-right: 0;
-    }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/patient_management.css') }}">
 {% endblock %}
 
 {% block content %}

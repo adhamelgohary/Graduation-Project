@@ -1,103 +1,40 @@
-/* static/css/appointment_management.css */
-/* Inherits from base.css */
+/* Admin Portal — Appointment Management */
 
-/* Filter Form Enhancements */
+/* ── Filter bar ──────────────────────────────────────────── */
 .filter-form {
-    background-color: var(--light-color); /* Use base light color */
-    border: 1px solid var(--border-color);
-    box-shadow: var(--box-shadow-sm); /* Use base variable */
-    border-radius: var(--border-radius);
-    padding: 1rem 1.25rem; /* Consistent padding */
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
-.filter-form h5 {
-    color: var(--heading-color); /* Use base heading color */
-    margin-bottom: 1rem;
-    font-size: 1.1rem; /* Consistent header size */
-}
-/* Filter labels are handled by base.css .form-label */
-/* Filter input/select sizes handled by base.css .form-control-sm/.form-select-sm */
+.filter-form h5 { font-size: .9rem; font-weight: 700; color: #475569; margin-bottom: .85rem; }
 
-/* Appointment Table Specifics */
-/* Base table styles come from base.css (.table, .table-striped, etc.) */
-.appointment-table .badge {
-    /* Use base badge styles, maybe just override colors */
-    font-weight: 500; /* Slightly less bold than default */
-}
-/* Add custom badge colors if needed */
-.appointment-table .badge.bg-purple {
-    color: #fff;
-    background-color: #6f42c1; /* Bootstrap purple */
-}
-/* Small adjustments to action buttons if needed */
-.appointment-table td.actions .btn {
-    padding: 0.25rem 0.5rem; /* Slightly adjust if base btn-sm isn't right */
-    font-size: 0.85rem;
-}
+/* ── Appointment table ───────────────────────────────────── */
+.action-buttons { white-space: nowrap; text-align: right; }
+.action-buttons .btn { margin-left: .2rem; }
+.action-buttons .btn:first-child { margin-left: 0; }
+.appointment-table .badge.bg-purple { background: #7c3aed !important; color: #fff !important; }
 
-/* Edit Appointment Info Box */
+/* ── Edit info box ───────────────────────────────────────── */
 .edit-appointment-info {
-    background-color: var(--primary-color-lighter); /* Use theme variable */
-    border-left: 4px solid var(--primary-color); /* Use theme variable */
-    padding: 1rem 1.25rem;
-    margin-bottom: 1.5rem;
-    border-radius: var(--border-radius);
-    font-size: 0.95rem;
+  background: #eff6ff; border-left: 4px solid #2563eb;
+  padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  border-radius: 8px; font-size: .9rem;
 }
-.edit-appointment-info p {
-    margin-bottom: 0.5rem;
-}
-.edit-appointment-info small {
-    color: var(--secondary-color); /* Use theme variable */
-    font-size: 0.85em;
-}
- .edit-appointment-info small i.fa-fw {
-     opacity: 0.7;
-     margin-right: 0.3em !important; /* Override me-2 slightly */
-     width: 16px; /* Smaller icon width */
- }
-.edit-appointment-info .border-top {
-    border-color: rgba(0, 0, 0, 0.1) !important; /* Subtle border */
-}
+.edit-appointment-info p { margin-bottom: .4rem; }
+.edit-appointment-info small { color: #64748b; font-size: .82em; }
 
-/* Report Navigation / Sections */
-.report-nav .btn {
-    margin-bottom: 5px; /* Keep for wrapping */
-}
-.report-section h6 { /* Use h6 for sub-headers in reports */
-    margin-top: 1.25rem;
-    margin-bottom: 0.75rem;
-    font-weight: 600;
-    color: var(--heading-color);
-    font-size: 1rem;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 0.4rem;
+/* ── Report sections ─────────────────────────────────────── */
+.report-section h6 {
+  margin-top: 1.25rem; margin-bottom: .6rem;
+  font-weight: 700; font-size: .9rem; color: #0f172a;
+  border-bottom: 1px solid #e2e8f0; padding-bottom: .4rem;
 }
 .report-section .list-group-item {
-    font-size: 0.9rem;
-    padding: 0.6rem 0; /* Adjust padding for flush list */
-    border-color: var(--border-color);
+  font-size: .875rem; padding: .6rem 0;
+  border-left: none; border-right: none;
+  border-color: #f1f5f9;
 }
-.report-section .list-group-flush .list-group-item:first-child { border-top: none;}
-.report-section .list-group-flush .list-group-item:last-child { border-bottom: none;}
-
-/* Report table specific styles (if needed beyond base .table-sm) */
-.report-section .table-sm {
-    /* Base styles apply, add specifics if needed */
-}
-.report-section .table-sm th {
-     font-size: 0.8rem; /* Smaller header text */
-     padding: 0.5rem 0.75rem;
-}
-.report-section .table-sm td {
-    font-size: 0.85rem;
-    padding: 0.5rem 0.75rem;
-}
-
-/* Styling for Follow-up Update Form */
-.followup-actions .input-group-sm .form-select,
-.followup-actions .input-group-sm .form-control {
-    /* Base input group small styles apply */
-}
-.followup-actions .input-group-sm .btn {
-     /* Base button small styles apply */
-}
+.report-section .list-group-flush .list-group-item:first-child { border-top: none; }
+.report-section .list-group-flush .list-group-item:last-child  { border-bottom: none; }
+.report-section .table-sm th { font-size: .72rem; padding: .55rem .75rem; }
+.report-section .table-sm td { font-size: .82rem; padding: .55rem .75rem; }

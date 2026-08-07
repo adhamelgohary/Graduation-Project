@@ -1,28 +1,27 @@
-{# templates/_flash_messages.html #}
+{# templates/_flash_messages.html — used by both Admin and Doctor portals #}
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
-    <div class="flash-messages-container" style="position: fixed; top: 80px; right: 20px; z-index: 1050; width: 350px;"> {# Example positioning #}
-      {% for category, message in messages %}
-        {# Use status_badge filter for consistent styling if available, otherwise basic mapping #}
-        {% set alert_class = category | status_badge if category | status_badge else category | replace('danger','danger') | replace('warning','warning') | replace('success','success') | default('info') %}
-        <div class="alert alert-{{ alert_class }} alert-dismissible fade show" role="alert" style="margin-bottom: 10px; padding: 1rem; border: 1px solid transparent; border-radius: .25rem; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);">
-          {{ message }}
-          <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';" aria-label="Close" style="float: right; background: none; border: none; font-size: 1.25rem; line-height: 1; cursor: pointer;">×</button>
-        </div>
-      {% endfor %}
-    </div>
-    {# Add simple JS to fade out alerts automatically after a delay #}
+    {% for category, message in messages %}
+      {% set t = category if category in ['success','warning','info'] else 'danger' %}
+      <div class="alert alert-{{ t }}" role="alert" style="margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem;border-radius:8px;">
+        <i class="fas {% if t=='success' %}fa-check-circle{% elif t=='warning' %}fa-exclamation-triangle{% elif t=='info' %}fa-info-circle{% else %}fa-times-circle{% endif %}" style="flex-shrink:0;"></i>
+        <span style="flex:1;font-size:.875rem;font-weight:500;">{{ message }}</span>
+        <button type="button" onclick="this.closest('.alert').remove()"
+                style="background:none;border:none;cursor:pointer;font-size:1.1rem;line-height:1;opacity:.6;padding:0;color:inherit;"
+                aria-label="Close">×</button>
+      </div>
+    {% endfor %}
     <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const alerts = document.querySelectorAll('.flash-messages-container .alert');
-        alerts.forEach(function(alert) {
-          setTimeout(() => {
-            alert.style.transition = 'opacity 0.5s ease-out';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.style.display = 'none', 500); // Remove after fade
-          }, 5000); // 5 seconds
+      (function(){
+        var alerts = document.querySelectorAll('.flash-container .alert');
+        alerts.forEach(function(el){
+          setTimeout(function(){
+            el.style.transition = 'opacity .4s ease';
+            el.style.opacity = '0';
+            setTimeout(function(){ el.remove(); }, 400);
+          }, 5000);
         });
-      });
+      })();
     </script>
   {% endif %}
 {% endwith %}

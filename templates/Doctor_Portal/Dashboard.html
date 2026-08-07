@@ -1,132 +1,211 @@
 {% extends "Doctor_Portal/base.html" %}
 
-{% block title %}Doctor Dashboard{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block head_extra %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='Doctor_Portal/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Doctor_Portal/dashboard.css') }}">
 {% endblock %}
 
 {% block content %}
-    <div class="dashboard-header mb-3">
-        <h1>Doctor Dashboard</h1>
-        {% if doctor_info %}
-            <p class="text-muted">Welcome back, Dr. {{ doctor_info.first_name | default('') }} {{ doctor_info.last_name | default('') }}.</p>
-        {% else %}
-             <p class="text-muted">Welcome back.</p>
-        {% endif %}
-    </div>
 
-    {# --- Flash Messages --- #}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div id="flashMessages" class="mb-3">
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button> {# Assumes Bootstrap 5 for btn-close #}
-          </div>
-        {% endfor %}
-        </div>
+<!-- ── Page heading ── -->
+<div class="page-header">
+  <div>
+    <h1 style="margin-bottom:.2rem">
+      {% if doctor_info %}
+        Good day, Dr. {{ doctor_info.first_name }} {{ doctor_info.last_name }}
+      {% else %}
+        Dashboard
       {% endif %}
-    {% endwith %}
+    </h1>
+    <p style="color:#64748b;font-size:.875rem;margin:0">
+      <i class="fas fa-calendar-day" style="margin-right:.35rem;color:#0891b2"></i>
+      {{ now.strftime('%A, %B %d, %Y') if now else '' }}
+    </p>
+  </div>
+  <a href="{{ url_for('appointments.list_appointments') }}" class="button button-small">
+    <i class="fas fa-calendar-plus"></i> New Appointment
+  </a>
+</div>
 
-    <div class="dashboard-summary-grid">
-        <div class="card summary-card">
-            <h3>Patient Count</h3>
-            <p class="summary-value">{{ patient_count | default('0') }}</p>
-            <a href="{{ url_for('patients_bp.list_patients') if 'patients_bp.list_patients' in config['URL_RULES'] else '#' }}" class="card-link">View Patients →</a>
-        </div>
-        <div class="card summary-card">
-            <h3>Unread Messages</h3>
-            <p class="summary-value">
-                {{ unread_messages | default('0') }}
-                {% if unread_messages and unread_messages > 0 %}
-                    <span class="badge bg-danger">{{ unread_messages }}</span> {# Example using Bootstrap badge #}
-                {% endif %}
-            </p>
-            <a href="{{ url_for('chat_bp.list_chats') if 'chat_bp.list_chats' in config['URL_RULES'] else '#' }}" class="card-link">Go to Messages →</a>
-        </div>
-        <div class="card summary-card">
-            <h3>Appointments Today</h3>
-            <p class="summary-value">{{ appointments_today_count | default('0') }}</p>
-            <a href="{{ url_for('appointments_bp.manage_appointments_page') if 'appointments_bp.manage_appointments_page' in config['URL_RULES'] else '#' }}#today" class="card-link">View Schedule →</a>
-        </div>
+<!-- ── Summary cards ── -->
+<div class="dashboard-summary-grid">
+
+  <div class="summary-card card-teal">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem">
+      <div class="summary-card-icon"><i class="fas fa-calendar-check"></i></div>
+      <span class="badge bg-info" style="font-size:.7rem">Today</span>
+    </div>
+    <h3>Appointments Today</h3>
+    <div class="summary-value">{{ appointments_today_count | default(0) }}</div>
+    <a href="{{ url_for('appointments.list_appointments') }}" class="card-link">
+      View schedule <i class="fas fa-arrow-right" style="font-size:.7rem"></i>
+    </a>
+  </div>
+
+  <div class="summary-card card-emerald">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem">
+      <div class="summary-card-icon"><i class="fas fa-user-injured"></i></div>
+    </div>
+    <h3>Total Patients</h3>
+    <div class="summary-value">{{ patient_count | default(0) }}</div>
+    <a href="{{ url_for('patients.patients_list') }}" class="card-link">
+      View patients <i class="fas fa-arrow-right" style="font-size:.7rem"></i>
+    </a>
+  </div>
+
+  <div class="summary-card card-rose">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem">
+      <div class="summary-card-icon"><i class="fas fa-comments"></i></div>
+      {% if unread_messages and unread_messages > 0 %}
+        <span class="badge" style="background:#fef2f2;color:#e11d48;font-size:.7rem">{{ unread_messages }} new</span>
+      {% endif %}
+    </div>
+    <h3>Unread Messages</h3>
+    <div class="summary-value">{{ unread_messages | default(0) }}</div>
+    <a href="{{ url_for('messaging.message_list') }}" class="card-link">
+      Open messages <i class="fas fa-arrow-right" style="font-size:.7rem"></i>
+    </a>
+  </div>
+
+  <div class="summary-card card-sky">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem">
+      <div class="summary-card-icon"><i class="fas fa-calendar-alt"></i></div>
+    </div>
+    <h3>This Week</h3>
+    <div class="summary-value">{{ appointments_this_week | default(0) }}</div>
+    <a href="{{ url_for('appointments.list_appointments') }}" class="card-link">
+      Weekly view <i class="fas fa-arrow-right" style="font-size:.7rem"></i>
+    </a>
+  </div>
+
+</div>
+
+<!-- ── Upcoming appointments + quick actions ── -->
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.1rem">
+
+  <!-- Upcoming appointments table -->
+  <div class="card" style="margin-bottom:0">
+    <div class="card-header">
+      <h5><i class="fas fa-clock"></i> Upcoming Appointments</h5>
+      <a href="{{ url_for('appointments.list_appointments') }}" class="button button-outline button-small">View All</a>
     </div>
 
-    <div class="card mt-3">
-        <div class="card-header">
-            Upcoming Appointments (Next 5)
+    {% if upcoming_appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover" style="margin:0">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Patient</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in upcoming_appointments %}
+          <tr>
+            <td>
+              <span style="font-weight:600;font-size:.875rem">
+                {{ appt.appointment_date.strftime('%b %d') if appt.appointment_date else 'N/A' }}
+              </span>
+              <br>
+              <small style="color:#64748b">
+                {{ appt.start_time | timedelta_to_time if appt.start_time else '--:--' }}
+              </small>
+            </td>
+            <td>
+              <span style="font-weight:600;font-size:.875rem">
+                {{ appt.patient_first_name | default('') }} {{ appt.patient_last_name | default('') }}
+              </span>
+            </td>
+            <td>
+              <span style="font-size:.82rem;color:#64748b">
+                {{ appt.appointment_type | default('N/A') | replace('_',' ') | title }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge status-{{ appt.status | lower | replace(' ','-') }}">
+                {{ appt.status | default('N/A') | replace('_',' ') | title }}
+              </span>
+            </td>
+            <td style="text-align:right">
+              <a href="{{ url_for('appointments.view_appointment', appointment_id=appt.appointment_id) }}"
+                 class="button button-outline button-small">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">
+      <div class="empty-state">
+        <i class="fas fa-calendar-check"></i>
+        <p>No upcoming appointments scheduled.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Quick actions panel -->
+  <div style="display:flex;flex-direction:column;gap:1.1rem">
+
+    <div class="card" style="margin-bottom:0">
+      <div class="card-header"><h5><i class="fas fa-bolt"></i> Quick Actions</h5></div>
+      <div class="card-body" style="padding:.75rem">
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <a href="{{ url_for('patients.patients_list') }}" class="button button-outline" style="justify-content:flex-start">
+            <i class="fas fa-user-injured fa-fw"></i> Patient List
+          </a>
+          <a href="{{ url_for('availability.manage_availability_redirect') }}" class="button button-outline" style="justify-content:flex-start">
+            <i class="fas fa-clock fa-fw"></i> Set Availability
+          </a>
+          <a href="{{ url_for('messaging.message_list') }}" class="button button-outline" style="justify-content:flex-start">
+            <i class="fas fa-comments fa-fw"></i> Messages
+          </a>
+          <a href="{{ url_for('diet_plans.list_diet_plans') }}" class="button button-outline" style="justify-content:flex-start">
+            <i class="fas fa-utensils fa-fw"></i> Diet Plans
+          </a>
+          <a href="{{ url_for('settings.profile_settings') }}" class="button button-outline button-secondary" style="justify-content:flex-start">
+            <i class="fas fa-user-cog fa-fw"></i> Settings
+          </a>
         </div>
-        {% if upcoming_appointments %}
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th>Patient</th>
-                            <th>Type</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for appt in upcoming_appointments %}
-                        <tr>
-                            <td>{{ appt.appointment_date.strftime('%Y-%m-%d') if appt.appointment_date else 'N/A' }}</td>
-                            <td>
-                                {{ appt.start_time | timedelta_to_time if appt.start_time else '--:--' }} -
-                                {{ appt.end_time | timedelta_to_time if appt.end_time else '--:--' }}
-                            </td>
-                             <td>
-                                <a href="{{ url_for('patients_bp.view_patient_profile', patient_id=appt.patient_user_id) if 'patients_bp.view_patient_profile' in config['URL_RULES'] else '#' }}">
-                                    {{ appt.patient_first_name | default('') }} {{ appt.patient_last_name | default('') }}
-                                </a>
-                             </td>
-                            <td>{{ appt.appointment_type | default('N/A') | replace('_', ' ') | title }}</td>
-                            <td><span class="status-badge status-{{ appt.status | lower | replace(' ', '-') }}">{{ appt.status | default('N/A') | replace('_', ' ') | title }}</span></td>
-                            <td>
-                                <a href="{{ url_for('appointments_bp.view_appointment_details', appointment_id=appt.appointment_id) if 'appointments_bp.view_appointment_details' in config['URL_RULES'] else '#' }}" class="button button-outline button-small">View</a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer text-center mt-2">
-                 <a href="{{ url_for('appointments_bp.manage_appointments_page') if 'appointments_bp.manage_appointments_page' in config['URL_RULES'] else '#' }}" class="button button-secondary">View All Appointments</a>
-            </div>
-        {% else %}
-            <p class="text-muted p-3">No upcoming appointments found.</p>
-        {% endif %}
+      </div>
     </div>
 
-{% endblock %}
+    <!-- Verification status card -->
+    {% if doctor_info %}
+    <div class="card" style="margin-bottom:0">
+      <div class="card-header"><h5><i class="fas fa-id-badge"></i> My Status</h5></div>
+      <div class="card-body" style="padding:.9rem">
+        <div style="display:flex;flex-direction:column;gap:.6rem;font-size:.875rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#64748b;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Account</span>
+            <span class="badge {% if doctor_info.account_status == 'active' %}bg-success{% else %}bg-warning{% endif %}">
+              {{ doctor_info.account_status | title }}
+            </span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#64748b;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Verification</span>
+            <span class="badge {% if doctor_info.verification_status == 'approved' %}bg-success{% elif doctor_info.verification_status == 'pending' %}bg-warning{% else %}bg-danger{% endif %}">
+              {{ doctor_info.verification_status | replace('_',' ') | title }}
+            </span>
+          </div>
+          {% if doctor_info.specialization_name %}
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#64748b;font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Specialty</span>
+            <span style="font-weight:600;color:#0f172a;font-size:.82rem;text-align:right;max-width:130px">{{ doctor_info.specialization_name }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
 
-{% block scripts %}
-<script>
-    // Auto-dismiss flash messages after a delay (optional)
-    setTimeout(function() {
-        let flashMessages = document.getElementById('flashMessages');
-        if (flashMessages) {
-            let alerts = flashMessages.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                // If Bootstrap JS is loaded, it will handle the data-bs-dismiss.
-                // Otherwise, you might need to implement manual dismissal.
-                if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
-                    var alertInstance = bootstrap.Alert.getInstance(alert);
-                    if (alertInstance) {
-                        alertInstance.close();
-                    } else { // Fallback if instance not found but bootstrap loaded
-                        new bootstrap.Alert(alert).close();
-                    }
-                } else { // Manual removal if Bootstrap JS not present
-                    alert.style.transition = 'opacity 0.5s ease';
-                    alert.style.opacity = '0';
-                    setTimeout(() => alert.remove(), 500);
-                }
-            });
-        }
-    }, 7000); // 7 seconds
-</script>
+  </div><!-- /.quick actions col -->
+
+</div><!-- /.grid -->
+
 {% endblock %}

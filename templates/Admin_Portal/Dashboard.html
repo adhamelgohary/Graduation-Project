@@ -1,9 +1,9 @@
 {% extends "Admin_Portal/base_admin.html" %}
 
-{% block title %}Admin Dashboard - Aurora Portal{% endblock %}
+{% block title %}Admin Dashboard{% endblock %}
 
-{% block header_icon %}<i class="fas fa-tachometer-alt"></i>{% endblock %}
-{% block header_title %}Admin Dashboard{% endblock %}
+{% block header_icon %}<i class="fas fa-th-large"></i>{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/dashboard.css') }}">
@@ -13,17 +13,18 @@
 <div class="stats-overview">
     {% macro stat_card(type_class, icon_class, value, label, link=None) %}
     <{% if link %}a href="{{ link }}"{% else %}div{% endif %} class="card stat-card {{ type_class }}">
-        <div class="stat-icon"><i class="{{ icon_class }}"></i></div>
+        <div class="stat-icon-wrap"><i class="{{ icon_class }}"></i></div>
         <div class="stat-details">
-            <h3>{{ value | default('N/A') }}</h3>
-            <p>{{ label }}</p>
+            <div class="stat-value">{{ value | default('0') }}</div>
+            <div class="stat-label">{{ label }}</div>
         </div>
     </{% if link %}a{% else %}div{% endif %}>
     {% endmacro %}
 
-    {{ stat_card('primary', 'fas fa-user-md', total_doctors, 'Total Doctors', url_for('Doctors_Management.index')) }}
-    {{ stat_card('success', 'fas fa-user-injured', total_patients, 'Total Patients', url_for('patient_management.index')) }}
-    {{ stat_card('info', 'fas fa-user-check', pending_doctor_verification, 'Pending Verifications', url_for('registration_approval.index', status='pending')) }}
+    {{ stat_card('primary', 'fas fa-user-md',      total_doctors,               'Total Doctors',        url_for('Doctors_Management.index')) }}
+    {{ stat_card('success', 'fas fa-user-injured',  total_patients,              'Total Patients',       url_for('patient_management.index')) }}
+    {{ stat_card('warning', 'fas fa-user-check',    pending_doctor_verification, 'Pending Verifications',url_for('registration_approval.index', status='pending')) }}
+    {{ stat_card('info',    'fas fa-calendar-alt',  total_appointments | default(0), 'Total Appointments', '#') }}
 </div>
 
 <div class="dashboard-grid">
@@ -165,17 +166,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const rootStyles = getComputedStyle(document.documentElement);
-    const primaryColor = rootStyles.getPropertyValue('--primary-accent').trim() || '#007bff';
-    const primaryColorTranslucent = rootStyles.getPropertyValue('--primary-accent-translucent').trim() || 'rgba(0, 123, 255, 0.2)';
-    const successColor = rootStyles.getPropertyValue('--success-color').trim() || '#28a745';
-    const accentColor = rootStyles.getPropertyValue('--accent-color').trim() || '#6f42c1';
-    const textMutedColor = rootStyles.getPropertyValue('--text-color-medium').trim() || '#6c757d';
-    const infoColor = rootStyles.getPropertyValue('--info-color').trim() || '#17a2b8';
-    const warningColor = rootStyles.getPropertyValue('--warning-color').trim() || '#ffc107';
-    const dangerColor = rootStyles.getPropertyValue('--danger-color').trim() || '#dc3545';
-    const auroraBgCard = rootStyles.getPropertyValue('--bg-light').trim() || '#ffffff';
-    const auroraBorderColorStrong = rootStyles.getPropertyValue('--border-color-medium').trim() || '#ced4da';
-    const gridColor = 'rgba(0,0,0,0.05)';
+    const primaryColor   = '#2563eb';
+    const primaryColorTranslucent = 'rgba(37,99,235,0.15)';
+    const successColor   = '#16a34a';
+    const accentColor    = '#7c3aed';
+    const textMutedColor = '#94a3b8';
+    const infoColor      = '#0284c7';
+    const warningColor   = '#d97706';
+    const dangerColor    = '#dc2626';
+    const auroraBgCard   = '#ffffff';
+    const auroraBorderColorStrong = '#e2e8f0';
+    const gridColor      = 'rgba(0,0,0,0.04)';
 
     const appointmentsChartId = 'appointmentsChart';
     const appointmentsCtx = document.getElementById(appointmentsChartId);

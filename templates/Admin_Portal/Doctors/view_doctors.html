@@ -6,51 +6,7 @@
 {% block header_title %}Manage Doctors{% endblock %}
 
 {% block extra_css %}
-<style>
-    .table th a { text-decoration: none; color: inherit; }
-    .table th a:hover { color: #0d6efd; }
-    .sort-icon { margin-left: 5px; opacity: 0.6; }
-    .table th a .fa-sort { opacity: 0.3; }
-    .table th.active-sort a .sort-icon { opacity: 1; }
-
-    .action-buttons .btn { margin-right: 0.25rem; }
-    .action-buttons .btn:last-child { margin-right: 0; }
-
-    .verification-pending { color: #fd7e14; font-weight: 500; }
-    .verification-approved { color: #198754; font-weight: 500; }
-    .verification-rejected { color: #dc3545; font-weight: 500; }
-    .verification-pending_info { color: #0dcaf0; font-weight: 500; }
-
-    .table td, .table th { vertical-align: middle; }
-    .table-hover tbody tr:hover { background-color: rgba(0,0,0,0.035); }
-
-    .search-bar-actions { margin-bottom: 1rem; }
-    .search-bar-actions .form-control { max-width: 400px; display: inline-block; margin-right: 0.5rem;}
-
-    .avatar-sm {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-right: 10px;
-    }
-    .avatar-initials-sm {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background-color: #6c757d;
-        color: white;
-        font-weight: bold;
-        font-size: 0.9rem;
-        margin-right: 10px;
-        line-height: 40px; 
-        text-align: center;
-    }
-    .name-column { display: flex; align-items: center; }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/doctors_management.css') }}">
 {% endblock %}
 
 {% block content %}

@@ -6,8 +6,8 @@
 {% block header_title %}Manage Admins{% endblock %}
 
 {% block extra_css %}
-<style>
-    .table th a {
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/admin_management.css') }}">
+{% endblock %}
         text-decoration: none;
         color: inherit;
     }

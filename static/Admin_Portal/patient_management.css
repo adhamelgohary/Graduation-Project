@@ -1,0 +1,51 @@
+/* Admin Portal — Patient Management */
+
+/* ── Filter / search bar ─────────────────────────────────── */
+.filter-bar {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end;
+}
+.filter-bar .form-group { margin: 0; flex: 1; min-width: 180px; }
+
+/* ── Table ───────────────────────────────────────────────── */
+.action-buttons { white-space: nowrap; text-align: right; }
+.action-buttons .btn { margin-left: .2rem; }
+.action-buttons .btn:first-child { margin-left: 0; }
+
+/* ── Patient avatar ──────────────────────────────────────── */
+.patient-avatar-sm {
+  width: 34px; height: 34px; border-radius: 50%;
+  object-fit: cover; border: 2px solid #e2e8f0;
+}
+.patient-initials-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #f0fdf4; color: #16a34a;
+  font-weight: 700; font-size: .8rem;
+  border: 2px solid #e2e8f0; flex-shrink: 0;
+}
+.name-column { display: flex; align-items: center; gap: .65rem; }
+
+/* ── View patient detail ─────────────────────────────────── */
+.detail-section-heading {
+  font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: #94a3b8; margin-bottom: .75rem;
+  padding-bottom: .5rem; border-bottom: 1px solid #f1f5f9;
+}
+.patient-info-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: .9rem 1.25rem; margin-bottom: 1.25rem;
+}
+.info-label {
+  font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: #94a3b8; display: block; margin-bottom: .2rem;
+}
+.info-value { font-size: .9rem; color: #0f172a; font-weight: 500; }
+
+/* ── Delete confirmation card ────────────────────────────── */
+.delete-detail-list li { padding: .5rem 0; border-bottom: 1px solid #f1f5f9; font-size: .9rem; }
+.delete-detail-list li:last-child { border-bottom: none; }

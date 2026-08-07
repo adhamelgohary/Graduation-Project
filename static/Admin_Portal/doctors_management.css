@@ -1,70 +1,35 @@
-/* static/css/doctor_management.css */
-/* Inherits from base.css */
+/* Admin Portal — Doctors Management */
+/* Inherits all base styles. Page-specific overrides only. */
 
-/* Filter Form Enhancements (Only specific overrides) */
-/* Base styles for label, input size come from base.css */
+.verification-badge {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: .28em .75em;
+  font-size: .72rem; font-weight: 700;
+  border-radius: 20px; white-space: nowrap;
+}
+.verification-badge.approved  { background: #f0fdf4; color: #16a34a; }
+.verification-badge.pending   { background: #fffbeb; color: #d97706; }
+.verification-badge.rejected  { background: #fef2f2; color: #dc2626; }
+.verification-badge.pending_info { background: #eff6ff; color: #2563eb; }
 
-/* Doctor Table Specifics */
-/* Base table styles apply */
-.doctor-table td .badge {
-    font-weight: 500; /* Adjust weight if needed */
-    /* Base badge styles apply */
+.doctor-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  object-fit: cover; border: 2px solid #e2e8f0;
 }
-/* Custom Badge Color Example (keep if used) */
-.badge.bg-purple {
-    color: #fff;
-    background-color: #6f42c1; /* Bootstrap purple */
-}
-/* Action button spacing handled by base.css .actions */
-
-/* Doctor Details Page */
-/* Base card styles apply */
-.doctor-details-card dt { /* Styling definition term in details */
-    font-weight: 500;
-    color: var(--secondary-color);
-    font-size: 0.9em;
-}
-.doctor-details-card dd { /* Styling definition data */
-    margin-bottom: 0.75rem;
-    color: var(--text-color);
+.doctor-avatar-placeholder {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #eff6ff; color: #2563eb;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 700; border: 2px solid #e2e8f0;
 }
 
-/* Document List Styling */
-.document-list .list-group-item {
-    border-left: none;
-    border-right: none;
-    padding: 0.75rem 0; /* Adjust padding */
+.filter-bar {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
 }
-.document-list .list-group-item:first-child { border-top: none; }
-.document-list .list-group-item:last-child { border-bottom: none; }
-
-.document-list strong { font-size: 0.95rem; }
-.document-list small { font-size: 0.8rem; color: var(--secondary-color); }
-
-.document-list .actions {
-    text-align: right;
-    flex-shrink: 0;
-    padding-left: 10px;
-}
-.document-list .actions .btn {
-     margin-left: 5px;
-}
-
-/* Upload Form Styling */
-.upload-form {
-    margin-top: 1rem; /* Space above upload form */
-}
-/* Base form styles apply for label, select, input */
-
-/* Edit Form Specifics */
-.edit-doctor-form h5 { /* Section headers within the edit form */
-    color: var(--primary-color);
-    font-size: 1.2rem; /* Make slightly larger */
-    margin-top: 1.5rem; /* Space above section headers */
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border-color);
-}
-.edit-doctor-form h5:first-of-type {
-     margin-top: 0; /* No top margin for the very first header */
-}
+.filter-bar .form-group { margin: 0; flex: 1; min-width: 160px; }
