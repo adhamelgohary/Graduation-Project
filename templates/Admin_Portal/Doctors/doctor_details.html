@@ -6,21 +6,7 @@
 {% block header_title %}Doctor Profile: Dr. {{ doctor.first_name }} {{ doctor.last_name }}{% endblock %}
 
 {% block extra_css %}
-<style>
-    .profile-header { margin-bottom: 20px; }
-    .profile-details dt { font-weight: 600; }
-    .profile-details dd { margin-bottom: .5rem; }
-    .document-list .list-group-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .doc-icon { font-size: 1.2em; margin-right: 8px;}
-    .verification-pending { color: #fd7e14; }
-    .verification-approved { color: #198754; }
-    .verification-rejected { color: #dc3545; }
-    .verification-pending_info { color: #0dcaf0; }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/doctors_management.css') }}">
 {% endblock %}
 
 {% block content %}

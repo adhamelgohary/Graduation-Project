@@ -8,23 +8,6 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/admin_management.css') }}">
 {% endblock %}
-        text-decoration: none;
-        color: inherit;
-    }
-    .table th a:hover {
-        color: #0d6efd; /* Bootstrap primary blue */
-    }
-    .sort-icon {
-        margin-left: 5px;
-    }
-    .action-buttons .btn {
-        margin-right: 0.25rem; /* Spacing between action buttons */
-    }
-    .action-buttons .btn:last-child {
-        margin-right: 0;
-    }
-</style>
-{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">

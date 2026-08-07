@@ -6,12 +6,7 @@
 {% block header_title %}Appointment Reports{% endblock %}
 
 {% block extra_css %}
-<style>
-    .report-section { margin-bottom: 2rem; }
-    .report-section h4 { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; margin-bottom: 1rem; }
-    .table th { background-color: #f8f9fa; }
-    .progress { height: 20px; font-size: 0.85em; }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/appointment_management.css') }}">
 {% endblock %}
 
 {% block content %}

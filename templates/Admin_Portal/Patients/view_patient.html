@@ -6,13 +6,7 @@
 {% block header_title %}Patient Profile: {{ patient.first_name }} {{ patient.last_name }}{% endblock %}
 
 {% block extra_css %}
-<style>
-    .profile-header { margin-bottom: 20px; }
-    .profile-details dt { font-weight: 600; }
-    .profile-details dd { margin-bottom: .5rem; }
-    .nav-pills .nav-link.active { background-color: #0d6efd; color: white; }
-    .table-sm th, .table-sm td { padding: .4rem; }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Admin_Portal/patient_management.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -35,8 +29,15 @@
     <div class="card-body">
         <div class="row">
             <div class="col-md-3 text-center">
-                {# Placeholder for profile picture - Add logic if you store patient profile pics #}
-                <img src="{{ url_for('static', filename='Admin_Portal/images/default_patient_avatar.png') }}" alt="Profile Picture" class="img-thumbnail rounded-circle mb-2" style="width: 150px; height: 150px; object-fit: cover;">
+                {% if patient.profile_picture %}
+                  <img src="{{ url_for('static', filename='uploads/profile_pics/' + patient.profile_picture) }}"
+                       alt="Profile" class="img-thumbnail rounded-circle mb-2"
+                       style="width:120px;height:120px;object-fit:cover">
+                {% else %}
+                  <div style="width:120px;height:120px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;color:#16a34a;font-weight:800;font-size:2.2rem;border:3px solid #e2e8f0;margin:0 auto .75rem">
+                    {{ patient.first_name[0]|upper }}{{ patient.last_name[0]|upper }}
+                  </div>
+                {% endif %}
                 <h5>{{ patient.first_name }} {{ patient.last_name }}</h5>
                 <p class="text-muted">{{ patient.email }}</p>
             </div>

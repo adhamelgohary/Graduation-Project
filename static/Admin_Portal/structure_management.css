@@ -1,0 +1,32 @@
+/* Admin Portal — Structure Management (Depts & Specializations) */
+
+.structure-section { margin-bottom: 2rem; }
+.structure-section > h3 {
+  font-size: 1rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: #94a3b8; margin-bottom: .85rem;
+  padding-bottom: .5rem; border-bottom: 1px solid #e2e8f0;
+}
+.actions-cell { width: 1%; white-space: nowrap; }
+
+.add-form-section {
+  padding: 1.25rem; margin-top: 1rem;
+  border: 1px solid #e2e8f0; border-radius: 10px;
+  background: #f8fafc;
+}
+.add-form-section h4 {
+  font-size: .95rem; font-weight: 700; color: #0f172a;
+  margin-bottom: 1rem; padding-bottom: .6rem;
+  border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: .4rem;
+}
+.add-form-section h4 i { color: #2563eb; }
+
+.dept-img-thumbnail {
+  max-width: 56px; max-height: 38px;
+  object-fit: contain; border-radius: 5px;
+  border: 1px solid #e2e8f0;
+}
+.current-dept-img-container img {
+  max-width: 120px; border-radius: 8px;
+  border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
