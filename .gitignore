@@ -1,0 +1,47 @@
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# ===== Environment & secrets =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Logs =====
+logs/
+*.log
+
+# ===== Runtime uploads & test fixtures =====
+# Existing seed assets already tracked under static/uploads/ remain tracked;
+# new user/runtime uploads are ignored.
+static/uploads/
+TEST UPLOADS/
+
+# ===== Local tooling / generated files / backups =====
+.opencode/
+graphify-out/
+backs/
+*.bak
+*.orig
