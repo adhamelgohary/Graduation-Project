@@ -16,6 +16,19 @@ import json # For reading JSON file content
 # Configure logger
 logger = logging.getLogger(__name__)
 
+
+def _format_time_str(value, default=None):
+    if isinstance(value, timedelta):
+        total_seconds = int(value.total_seconds())
+        hours = (total_seconds // 3600) % 24
+        minutes = (total_seconds % 3600) // 60
+        return f"{hours:02d}:{minutes:02d}"
+    if isinstance(value, time):
+        return value.strftime('%H:%M')
+    if isinstance(value, datetime):
+        return value.strftime('%H:%M')
+    return default
+
 # --- Attempt to import REAL functions from utils ---
 try:
     from .utils import (
@@ -132,8 +145,8 @@ def get_patient_full_details(patient_id):
                 for appt in details[key]:
                     start_time_val = appt.get('start_time')
                     end_time_val = appt.get('end_time')
-                    appt['start_time_str'] = str(start_time_val)[:5] if isinstance(start_time_val, timedelta) else (start_time_val.strftime('%H:%M') if isinstance(start_time_val, time) else None)
-                    appt['end_time_str'] = str(end_time_val)[:5] if isinstance(end_time_val, timedelta) else (end_time_val.strftime('%H:%M') if isinstance(end_time_val, time) else None)
+                    appt['start_time_str'] = _format_time_str(start_time_val, None)
+                    appt['end_time_str'] = _format_time_str(end_time_val, None)
             # Removed tracker_reports specific formatting
     except (mysql.connector.Error, ConnectionError) as err:
         current_logger.error(f"DB error get_patient_full_details P:{patient_id}: {err}", exc_info=True); return None

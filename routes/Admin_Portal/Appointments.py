@@ -21,11 +21,11 @@ admin_appointments_bp = Blueprint(
 # --- Helper Functions ---
 
 def is_admin():
-    return (current_user and
-            hasattr(current_user, 'is_authenticated') and
-            current_user.is_authenticated and
-            hasattr(current_user, 'user_type') and
-            current_user.user_type == "admin")
+    return bool(current_user and
+                hasattr(current_user, 'is_authenticated') and
+                current_user.is_authenticated and
+                hasattr(current_user, 'user_type') and
+                current_user.user_type == "admin")
 
 def require_admin(func):
     @wraps(func)
@@ -85,6 +85,10 @@ def configure_appointment_types():
             flash("Type Name is required.", "danger")
         elif action and (duration is None or duration <= 0):
              flash("Default Duration must be a positive number.", "danger")
+        elif action and action not in ('add', 'update'):
+            flash("Invalid action specified.", "danger")
+        elif action == 'update' and type_id is None:
+            flash("Type ID missing for update action.", "danger")
         elif action: 
             try:
                 conn = get_db_connection()
@@ -97,18 +101,17 @@ def configure_appointment_types():
                     sql = "INSERT INTO appointment_types (type_name, default_duration_minutes, description, is_active) VALUES (%s, %s, %s, %s)"
                     params = (type_name, duration, description, is_active)
                     cursor.execute(sql, params)
+                    conn.commit()
                     flash(f"Appointment type '{type_name}' added.", "success")
-                elif action == 'update' and type_id is not None:
+                else:
                     sql = "UPDATE appointment_types SET type_name = %s, default_duration_minutes = %s, description = %s, is_active = %s WHERE type_id = %s"
                     params = (type_name, duration, description, is_active, type_id)
                     cursor.execute(sql, params)
-                    flash(f"Type '{type_name}' updated." if cursor.rowcount > 0 else "No changes or type not found.", "info" if cursor.rowcount > 0 else "warning")
-                elif action == 'update' and type_id is None:
-                    flash("Type ID missing for update action.", "danger")
-                else:
-                     flash("Invalid action specified.", "danger")
-
-                if action in ['add', 'update']: conn.commit()
+                    if cursor.rowcount > 0:
+                        conn.commit()
+                        flash(f"Type '{type_name}' updated.", "success")
+                    else:
+                        flash("No changes or type not found.", "warning")
 
             except mysql.connector.Error as err:
                 if conn and conn.is_connected() and not conn.autocommit : conn.rollback()

@@ -118,8 +118,9 @@ def index():
         for s_item in stats_raw:
             current_status_val = s_item['status']
             display_status = 'approved' if current_status_val == 'approved_user_created' else current_status_val
-            if display_status in stats:
-                 stats[display_status] += s_item['count']
+            if display_status not in stats:
+                stats[display_status] = 0
+            stats[display_status] += s_item['count']
             total_calculated += s_item['count']
         stats['all'] = total_calculated
 
@@ -272,7 +273,6 @@ def approve_registration(reg_id):
         cursor.execute(insert_user_sql, user_params)
         new_user_id = cursor.lastrowid
         if not new_user_id:
-             if connection.is_connected(): connection.rollback()
              raise Exception("Failed to get new user ID after insert into users table.")
         current_app.logger.info(f"Created ACTIVE user ID {new_user_id} for registration {reg_id}.")
 
@@ -314,7 +314,6 @@ def approve_registration(reg_id):
         """
         cursor.execute(update_pending_sql, (new_pending_status, new_user_id, current_admin_id, reg_id))
         if cursor.rowcount == 0:
-             if connection.is_connected(): connection.rollback()
              raise Exception("Failed to update pending registration status to 'approved_user_created'.")
 
         audit_details = f"Approved doctor registration; User account ACTIVATED (ID: {new_user_id}). Doctor details updated. (Reg ID: {reg_id})"

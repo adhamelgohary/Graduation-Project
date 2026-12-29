@@ -51,7 +51,11 @@ def search_users():
         cursor.execute(count_query, tuple(params)); result = cursor.fetchone()
         total_items = result['total'] if result else 0
         total_pages = ceil(total_items / per_page) if per_page > 0 else 0
-        if page > total_pages and total_pages > 0: page = total_pages
+        if page < 1: page = 1
+        if total_pages == 0:
+            page = 1
+        elif page > total_pages:
+            page = total_pages
         offset = (page - 1) * per_page
 
         data_query = f""" SELECT user_id, username, first_name, last_name, email, user_type, phone, created_at, account_status {base_query} {search_clause} 

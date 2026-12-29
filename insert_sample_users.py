@@ -8,36 +8,12 @@ import sys
 import os
 
 # --- Configuration ---
-# !! IMPORTANT: Replace with your actual database credentials !!
-DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'your_db_user',
-    'password': 'your_db_password',
-    'database': 'your_database_name'
-}
 NUM_DOCTORS = 20
 NUM_PATIENTS = 20
 STARTING_USER_ID = 1
 # --- End Configuration ---
 
-# --- Database Connection (Import from db.py Recommended) ---
-try:
-    # Assumes db.py is in the parent directory or accessible via PYTHONPATH
-    from db import get_db_connection
-    print("Successfully imported get_db_connection from db.py")
-except ImportError:
-    print("Warning: Could not import get_db_connection from db.py.")
-    print("Using direct DB_CONFIG connection instead.")
-    # Fallback to direct connection if import fails
-    def get_db_connection():
-        """Establishes a database connection using configuration."""
-        try:
-            conn = mysql.connector.connect(**DB_CONFIG)
-            return conn
-        except mysql.connector.Error as err:
-            print(f"Error connecting to database using DB_CONFIG: {err}")
-            sys.exit(1) # Exit if connection fails
-# --- End Database Connection ---
+from db import get_db_connection
 
 fake = Faker()
 

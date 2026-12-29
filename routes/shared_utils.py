@@ -2,10 +2,36 @@
 
 import mysql.connector
 from flask import current_app, flash
+from db import get_db_connection
 from datetime import datetime, date, time, timedelta
 import uuid
 import os
 from werkzeug.utils import secure_filename
+
+# --- Text helpers ---
+def create_snippet(text, max_length=250, indicator="..."):
+    if not text or len(text) <= max_length:
+        return text, False
+    end_sentence = text.rfind('.', 0, max_length + 1)
+    if end_sentence > max_length * 0.6:
+        return text[:end_sentence + 1], True
+    end_space = text.rfind(' ', 0, max_length + 1)
+    if end_space > max_length * 0.6:
+        return text[:end_space] + indicator, True
+    return text[:max_length] + indicator, True
+
+
+# --- Images ---
+def resize_avatar_image(filepath, size=256):
+    """Shrink an uploaded profile image to a square avatar in place."""
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(filepath) as im:
+            im = ImageOps.exif_transpose(im)
+            im = im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')
+            ImageOps.fit(im, (size, size), Image.Resampling.LANCZOS).save(filepath, optimize=True)
+    except Exception as e:
+        current_app.logger.warning(f"Could not resize avatar {filepath}: {e}")
 
 # --- Authorization ---
 def check_provider_authorization(user):

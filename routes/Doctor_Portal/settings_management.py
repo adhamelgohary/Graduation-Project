@@ -10,12 +10,14 @@ from flask import (
 from flask_login import login_required, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
+from werkzeug.exceptions import HTTPException
 from db import get_db_connection
 from datetime import time, date, datetime, timedelta
 import logging
 import json
 
 from utils.directory_configs import get_relative_path_for_db
+from routes.shared_utils import resize_avatar_image
 
 try:
     from .utils import ( # Changed to relative import assuming utils.py is in Doctor_Portal
@@ -437,6 +439,7 @@ def photo_settings():
                     saved_file_absolute_path = os.path.join(upload_dir_profile_absolute, secure_file_name)
                     os.makedirs(upload_dir_profile_absolute, exist_ok=True)
                     file.save(saved_file_absolute_path)
+                    resize_avatar_image(saved_file_absolute_path)
                     logger.info(f"Profile photo for P:{doctor_id} saved to: {saved_file_absolute_path}")
 
                     db_storage_path = get_relative_path_for_db(saved_file_absolute_path)
@@ -760,6 +763,8 @@ def view_uploaded_document(file_path_from_url): # Changed URL variable name for 
 
         return send_from_directory(directory=absolute_static_path, path=file_path_from_url, as_attachment=False)
 
+    except HTTPException:
+        raise
     except FileNotFoundError: # Should be caught by os.path.exists now
         logger.error(f"FileNotFound (should be caught by os.path.exists): Path {file_path_from_url}")
         flash("The requested document file could not be found on the server.", "danger")

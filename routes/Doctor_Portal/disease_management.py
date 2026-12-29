@@ -8,6 +8,7 @@ from flask import (
 )
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
+from werkzeug.exceptions import HTTPException
 import os
 from db import get_db_connection
 from datetime import date, datetime
@@ -29,7 +30,7 @@ def get_enum_values(table_name, column_name):
             type_info = result['Type']
             match = re.match(r"enum\((.*)\)", type_info, re.IGNORECASE)
             if match:
-                enum_values = [val.strip().strip("'") for val in match.group(1).split(',')]
+                enum_values = [val.strip().strip("'\"").strip() for val in match.group(1).split(',')]
     except Exception as e: current_app.logger.error(f"Error getting ENUM {table_name}.{column_name}: {e}", exc_info=True)
     finally:
         if cursor: cursor.close()
@@ -119,9 +120,9 @@ def _save_file_generic(file_storage_object, upload_folder_config_key, allowed_ex
 
 def _delete_file_generic(db_path_relative_to_static):
     if not db_path_relative_to_static: return False, "No filename provided."
-    static_folder_abs = current_app.config.get('STATIC_FOLDER')
+    static_folder_abs = current_app.config.get('STATIC_FOLDER_PATH_ABS')
     if not static_folder_abs:
-        current_app.logger.error("STATIC_FOLDER not configured for deletion.")
+        current_app.logger.error("STATIC_FOLDER_PATH_ABS not configured for deletion.")
         return False, "Server configuration error (static path)."
     clean_relative_path = db_path_relative_to_static.lstrip('/').lstrip('\\')
     if '..' in clean_relative_path:
@@ -710,6 +711,7 @@ def edit_disease(condition_id): # Unchanged from previous version regarding dept
 def delete_disease(condition_id): # Unchanged
     if not check_doctor_authorization(current_user): abort(403)
     conn = None; cursor = None
+    action_msg = "deactivated"
     try:
         disease_data = get_disease_details_basic(condition_id)
         if not disease_data:
@@ -717,7 +719,6 @@ def delete_disease(condition_id): # Unchanged
             return redirect(url_for('.list_diseases'))
         conn = get_db_connection(); conn.start_transaction(); cursor = conn.cursor()
         cursor.execute("UPDATE conditions SET is_active = FALSE, updated_at = NOW() WHERE condition_id = %s", (condition_id,))
-        action_msg = "deactivated"
         if cursor.rowcount == 0:
             flash(f"Condition not found or could not be {action_msg}.", "warning")
             conn.rollback()
@@ -737,19 +738,21 @@ def delete_disease(condition_id): # Unchanged
 # --- File Serving Routes (Unchanged) ---
 @disease_management_bp.route('/images/<path:image_filename_in_db>')
 def serve_condition_image(image_filename_in_db):
-    static_dir_abs = current_app.config.get('STATIC_FOLDER')
+    static_dir_abs = current_app.config.get('STATIC_FOLDER_PATH_ABS')
     if not static_dir_abs: abort(500)
     if '..' in image_filename_in_db or image_filename_in_db.startswith(('/', '\\')): abort(400)
     try: return send_from_directory(static_dir_abs, image_filename_in_db, as_attachment=False)
+    except HTTPException: raise
     except FileNotFoundError: abort(404)
     except Exception as e: current_app.logger.error(f"Error serving image {image_filename_in_db}: {e}", exc_info=True); abort(500)
 
 @disease_management_bp.route('/videos/<path:video_filename_in_db>')
 def serve_condition_video(video_filename_in_db):
-    static_dir_abs = current_app.config.get('STATIC_FOLDER')
+    static_dir_abs = current_app.config.get('STATIC_FOLDER_PATH_ABS')
     if not static_dir_abs: abort(500)
     if '..' in video_filename_in_db or video_filename_in_db.startswith(('/', '\\')): abort(400)
     try: return send_from_directory(static_dir_abs, video_filename_in_db, as_attachment=False)
+    except HTTPException: raise
     except FileNotFoundError: abort(404)
     except Exception as e: current_app.logger.error(f"Error serving video {video_filename_in_db}: {e}", exc_info=True); abort(500)
 

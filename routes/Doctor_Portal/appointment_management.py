@@ -23,6 +23,19 @@ from db import get_db_connection
 
 # Configure logger
 logger = logging.getLogger(__name__)
+
+
+def _format_time_str(value, default='N/A'):
+    if isinstance(value, timedelta):
+        total_seconds = int(value.total_seconds())
+        hours = (total_seconds // 3600) % 24
+        minutes = (total_seconds % 3600) // 60
+        return f"{hours:02d}:{minutes:02d}"
+    if isinstance(value, time):
+        return value.strftime('%H:%M')
+    if isinstance(value, datetime):
+        return value.strftime('%H:%M')
+    return default
 # Example: If you want to see logs in console during development
 # logging.basicConfig(level=logging.DEBUG)
 # logger.setLevel(logging.DEBUG)
@@ -333,8 +346,8 @@ def get_paginated_appointments(provider_user_id_int, page=1, per_page=ITEMS_PER_
 
         for item in items: # Format dates/times and handle nulls post-fetch
             item['type_name'] = item.get('type_name', 'Unknown Type')
-            item['start_time_str'] = str(item['start_time'])[:5] if isinstance(item.get('start_time'), timedelta) else 'N/A'
-            item['end_time_str'] = str(item['end_time'])[:5] if isinstance(item.get('end_time'), timedelta) else 'N/A'
+            item['start_time_str'] = _format_time_str(item.get('start_time'), 'N/A')
+            item['end_time_str'] = _format_time_str(item.get('end_time'), 'N/A')
             item['appointment_date_str'] = item['appointment_date'].isoformat() if isinstance(item.get('appointment_date'), date) else 'N/A'
             item['location_name'] = item.get('location_name', 'N/A')
         result['items'] = items
@@ -386,8 +399,8 @@ def get_appointment_details(appointment_id, provider_user_id_int):
         if details:
              details['type_name'] = details.get('type_name', 'Unknown Type')
              details['default_duration_minutes'] = details.get('default_duration_minutes', 30)
-             details['start_time_str'] = str(details['start_time'])[:5] if isinstance(details.get('start_time'), timedelta) else 'N/A'
-             details['end_time_str'] = str(details['end_time'])[:5] if isinstance(details.get('end_time'), timedelta) else 'N/A'
+             details['start_time_str'] = _format_time_str(details.get('start_time'), 'N/A')
+             details['end_time_str'] = _format_time_str(details.get('end_time'), 'N/A')
              details['appointment_date_str'] = details['appointment_date'].isoformat() if isinstance(details.get('appointment_date'), date) else 'N/A'
              details['location_name'] = details.get('location_name', 'N/A')
              details['location_address'] = details.get('location_address', 'N/A')
@@ -416,7 +429,7 @@ def list_appointments():
     provider_user_id = get_provider_id(current_user)
     if provider_user_id is None:
         flash("Provider information is missing. Please re-login or contact support.", "danger")
-        return redirect(url_for('auth.login')) # Or a generic portal dashboard
+        return redirect(url_for('login.login_route')) # Or a generic portal dashboard
 
     page = request.args.get('page', 1, type=int)
     search_term = request.args.get('search', '').strip()
@@ -502,7 +515,7 @@ def view_appointment(appointment_id):
     provider_user_id = get_provider_id(current_user)
     if provider_user_id is None:
         flash("Could not identify provider.", "danger")
-        return redirect(url_for('auth.login'))
+        return redirect(url_for('login.login_route'))
 
     details = get_appointment_details(appointment_id, provider_user_id)
     if not details:
@@ -560,20 +573,15 @@ def cancel_appointment(appointment_id):
             # and one wasn't already active, and autocommit is somehow true,
             # this commit might not be what we want.
             # However, with autocommit=False (ideal), this commit is correct.
-            if conn.in_transaction:
-                conn.commit()
-            
             if cursor.rowcount > 0:
+                if conn.in_transaction:
+                    conn.commit()
                 flash("Appointment canceled successfully.", "success")
                 success = True
             else:
                 flash("Failed to cancel appointment. It might have been modified by another process.", "warning")
-                # Rollback if a transaction is active.
-                # If we started it, we should manage it. If one was already in progress,
-                # rolling back here might affect things outside this specific DML.
-                # This part needs careful consideration of your overall transaction strategy.
-                if conn.in_transaction: # Check before rollback
-                    conn.rollback() 
+                if conn.in_transaction:
+                    conn.rollback()
 
     except Exception as err:
         logger.error(f"Error canceling appointment {appointment_id} for provider {provider_user_id}: {err}", exc_info=True)
@@ -600,7 +608,7 @@ def reschedule_appointment(appointment_id):
     provider_user_id = get_provider_id(current_user)
     if provider_user_id is None:
         flash("Provider information missing.", "danger")
-        return redirect(url_for('auth.login'))
+        return redirect(url_for('login.login_route'))
 
     conn = None; cursor = None; appointment = None; form_data = {} # Initialize form_data
     try:
@@ -633,7 +641,7 @@ def reschedule_appointment(appointment_id):
 
         # Prepare for template (GET or POST error)
         appointment['appointment_date_str'] = appointment['appointment_date'].isoformat() if appointment.get('appointment_date') else ''
-        appointment['start_time_str'] = str(appointment['start_time'])[:5] if isinstance(appointment.get('start_time'), timedelta) else ''
+        appointment['start_time_str'] = _format_time_str(appointment.get('start_time'), '')
         appointment['default_duration_minutes'] = appointment.get('default_duration_minutes') or 30
 
         locations_list = get_all_provider_locations(provider_user_id) # CRITICAL: Real locations
@@ -860,7 +868,7 @@ def update_appointment_notes(appointment_id):
         if not cursor.fetchone():
             return jsonify(success=False, message="Appointment not found or access denied."), 404
 
-        if cursor.is_connected(): cursor.close() # Close dict cursor
+        if cursor: cursor.close() # Close dict cursor
         cursor = conn.cursor() # Standard cursor for update
         conn.start_transaction()
         cursor.execute("UPDATE appointments SET notes=%s, updated_by=%s, updated_at=NOW() WHERE appointment_id=%s",

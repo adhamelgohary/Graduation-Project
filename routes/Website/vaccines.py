@@ -25,6 +25,7 @@ def get_vaccine_categories_from_db():
             cursor.execute(query)
             categories = cursor.fetchall()
             return categories if categories else []
+        return []
     except Exception as e:
         current_app.logger.error(f"Error fetching vaccine categories: {e}", exc_info=True)
         return []
@@ -50,6 +51,7 @@ def get_common_vaccines_from_db(limit=4):
             cursor.execute(query, (limit,))
             vaccines = cursor.fetchall()
             return vaccines if vaccines else []
+        return []
     except Exception as e:
         current_app.logger.error(f"Error fetching common vaccines: {e}", exc_info=True)
         return []

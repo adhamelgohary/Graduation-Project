@@ -133,7 +133,7 @@
         <img src="{{ url_for('static', filename='uploads/profile_pics/' + current_user.profile_picture) }}"
              alt="Profile" class="profile-image">
       {% else %}
-        <div style="width:34px;height:34px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;color:#2563eb;font-weight:700;font-size:0.85rem;border:2px solid #e2e8f0;">
+        <div style="width:36px;height:36px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;color:#2563eb;font-weight:700;font-size:0.85rem;border:2px solid #e2e8f0;">
           {{ (current_user.first_name[0] | upper) if current_user and current_user.is_authenticated and current_user.first_name else 'A' }}
         </div>
       {% endif %}

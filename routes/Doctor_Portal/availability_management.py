@@ -465,8 +465,12 @@ def add_weekly_slot_page_route():
             flash("Invalid day of the week selected.", "danger")
             raise ValueError("Invalid day of week")
         
-        start_t = time.fromisoformat(start_time_str)
-        end_t = time.fromisoformat(end_time_str)
+        try:
+            start_t = time.fromisoformat(start_time_str)
+            end_t = time.fromisoformat(end_time_str)
+        except ValueError:
+            flash("Invalid time format. Please use HH:MM.", "danger")
+            raise ValueError("Invalid time format")
         if start_t >= end_t:
             flash("Start time must be before end time.", "danger")
             raise ValueError("Start time not before end time")
@@ -656,10 +660,18 @@ def add_override_page_route():
 
         if not override_date_str:
             flash("Override date is required.", "danger"); raise ValueError("Missing override date")
-        date.fromisoformat(override_date_str) 
+        try:
+            date.fromisoformat(override_date_str)
+        except ValueError:
+            flash("Invalid override date format. Please use YYYY-MM-DD.", "danger")
+            raise ValueError("Invalid override date format")
 
         if start_time_str and end_time_str:
-            start_t = time.fromisoformat(start_time_str); end_t = time.fromisoformat(end_time_str)
+            try:
+                start_t = time.fromisoformat(start_time_str); end_t = time.fromisoformat(end_time_str)
+            except ValueError:
+                flash("Invalid time format. Please use HH:MM.", "danger")
+                raise ValueError("Invalid time format")
             if start_t >= end_t:
                 flash("Start time must be before end time.", "danger"); raise ValueError("Start time not before end time")
         elif (start_time_str and not end_time_str) or (not start_time_str and end_time_str):

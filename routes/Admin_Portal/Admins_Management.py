@@ -157,7 +157,7 @@ def get_user_basic_info(user_id):
 def index():
     if current_user.user_type != "admin":
         flash("Access denied. You must be an admin to view this page.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     page = request.args.get('page', 1, type=int)
     search_term = request.args.get('q', '').strip()
@@ -242,7 +242,7 @@ def index():
 def add_admin_step1_form():
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
     return render_template('Admin_Portal/Admins/add_admin_step1.html', form_data={})
 
 @admin_management.route('/admin/admins/add/step1', methods=['POST'])
@@ -250,7 +250,7 @@ def add_admin_step1_form():
 def add_admin_step1():
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     username = request.form.get('username')
     email = request.form.get('email')
@@ -350,7 +350,7 @@ def add_admin_step1():
 def add_admin_step2_form(user_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     current_app.logger.info(f"Step 2 Form (GET): Received request for user_id = {user_id}")
     user_info = get_user_basic_info(user_id)
@@ -399,7 +399,7 @@ def add_admin_step2_form(user_id):
 def add_admin_step2(user_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     admin_level = request.form.get('admin_level')
     current_app.logger.info(f"Step 2 (POST): Received level '{admin_level}' for user_id = {user_id}")
@@ -498,7 +498,7 @@ def add_admin_step2(user_id):
 def edit_admin_form(admin_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     admin = get_admin_or_404(admin_id)
     if not admin:
@@ -520,7 +520,7 @@ def edit_admin_form(admin_id):
 def edit_admin(admin_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     connection = None
     cursor = None
@@ -674,11 +674,9 @@ def edit_admin(admin_id):
         except Exception as rb_err: current_app.logger.error(f"Error during rollback attempt after general error: {rb_err}")
         flash(f"An unexpected error occurred updating admin: {str(e)}", "danger")
         current_app.logger.error(f"Non-DB Error updating admin {admin_id}: {e}", exc_info=True)
-        if "connection" not in str(e).lower():
-             redirect_target = url_for('admin_management.edit_admin_form', admin_id=admin_id)
-             return render_template('Admin_Portal/Admins/edit_admin.html',
-                                    admin=admin_data_for_render, admin_levels=admin_levels_for_render,
-                                    account_statuses=account_statuses_for_render)
+        return render_template('Admin_Portal/Admins/edit_admin.html',
+                               admin=admin_data_for_render, admin_levels=admin_levels_for_render,
+                               account_statuses=account_statuses_for_render)
     finally:
         if cursor: cursor.close()
         if connection and connection.is_connected(): connection.close()
@@ -691,7 +689,7 @@ def edit_admin(admin_id):
 def delete_admin_form(admin_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     current_user_id_int = None
     try:
@@ -717,7 +715,7 @@ def delete_admin_form(admin_id):
 def delete_admin(admin_id):
     if current_user.user_type != "admin":
         flash("Access denied.", "danger")
-        return redirect(url_for('login.login'))
+        return redirect(url_for('login.login_route'))
 
     current_user_id_int = None
     try:

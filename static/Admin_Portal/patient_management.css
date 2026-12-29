@@ -15,16 +15,8 @@
 .action-buttons .btn:first-child { margin-left: 0; }
 
 /* ── Patient avatar ──────────────────────────────────────── */
-.patient-avatar-sm {
-  width: 34px; height: 34px; border-radius: 50%;
-  object-fit: cover; border: 2px solid #e2e8f0;
-}
 .patient-initials-sm {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; border-radius: 50%;
   background: #f0fdf4; color: #16a34a;
-  font-weight: 700; font-size: .8rem;
-  border: 2px solid #e2e8f0; flex-shrink: 0;
 }
 .name-column { display: flex; align-items: center; gap: .65rem; }
 

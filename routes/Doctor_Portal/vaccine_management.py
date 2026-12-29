@@ -205,7 +205,7 @@ def add_vaccine_category():
         if not category_name: errors.append("Category Name is required.")
 
         if image_file and image_file.filename:
-            if allowed_file(image_file.filename, 'ALLOWED_IMAGE_EXTENSIONS'): 
+            if allowed_file(image_file.filename, current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', {'png', 'jpg', 'jpeg', 'gif', 'webp'})): 
                 upload_folder = current_app.config.get('UPLOAD_FOLDER_VACCINE_CATEGORY_IMAGES')
                 if not upload_folder:
                     errors.append("Server error: Upload folder for category images not configured.")
@@ -287,7 +287,7 @@ def edit_vaccine_category(category_id):
         if not category_name_form: errors.append("Category name is required.")
 
         if image_file and image_file.filename:
-            if allowed_file(image_file.filename, 'ALLOWED_IMAGE_EXTENSIONS'):
+            if allowed_file(image_file.filename, current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', {'png', 'jpg', 'jpeg', 'gif', 'webp'})):
                 upload_folder = current_app.config.get('UPLOAD_FOLDER_VACCINE_CATEGORY_IMAGES')
                 if not upload_folder:
                     errors.append("Server error: Upload folder for category images not configured.")
@@ -367,10 +367,12 @@ def delete_vaccine_category(category_id):
 
         conn.start_transaction()
         cursor.execute("UPDATE vaccine_categories SET is_active = FALSE WHERE category_id = %s", (category_id,))
-        conn.commit()
         if cursor.rowcount > 0:
+            conn.commit()
             flash("Vaccine category deactivated successfully.", "success")
         else:
+            if conn and conn.is_connected():
+                conn.rollback()
             flash("Vaccine category not found or already inactive.", "warning")
     except Exception as e:
         if conn and conn.is_connected() and conn.in_transaction: conn.rollback()
@@ -514,7 +516,7 @@ def add_vaccine(category_id_context=None):
             )
             cursor.execute(sql_insert_vaccine, params_vaccine)
             new_vaccine_id = cursor.lastrowid
-            if not new_vaccine_id: conn.rollback(); raise mysql.connector.Error("Failed to insert vaccine.")
+            if not new_vaccine_id: raise mysql.connector.Error("Failed to insert vaccine.")
             conn.commit()
             flash(f"Vaccine '{vaccine_name}' added successfully.", "success")
             

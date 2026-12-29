@@ -4,7 +4,7 @@ import mysql.connector
 from flask import current_app, has_app_context # For logging with app context
 # from flask_login import current_user # Only import if directly used here, otherwise pass user object
 from db import get_db_connection # Ensure this path is correct relative to your project structure
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 import math # Not used in this snippet, but can keep if used elsewhere in full file
 import os   # Not used in this snippet
 import uuid
@@ -402,14 +402,14 @@ def get_doctor_details(doctor_user_id):
 
 def timedelta_to_time_filter(delta, format='%H:%M'):
     """Jinja filter to convert timedelta (from TIME column) or time object to HH:MM string."""
-    if isinstance(delta, datetime.timedelta):
+    if isinstance(delta, timedelta):
         # Convert timedelta to seconds, then to HH:MM
         total_seconds = int(delta.total_seconds())
         hours, remainder = divmod(total_seconds, 3600)
         minutes, _ = divmod(remainder, 60)
         # Format ensuring leading zeros
         return f"{hours:02}:{minutes:02}"
-    elif isinstance(delta, datetime.time):
+    elif isinstance(delta, time):
         # If it's already a time object, just format it
         return delta.strftime(format)
     elif isinstance(delta, str):

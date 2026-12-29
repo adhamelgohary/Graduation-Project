@@ -9,11 +9,7 @@ _project_root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..
 if _project_root_path not in sys.path:
     sys.path.append(_project_root_path)
 
-try:
-    from db import get_db_connection
-except ImportError:
-    print("CRITICAL ERROR: Failed to import get_db_connection in department.py.", file=sys.stderr)
-    def get_db_connection(): return None
+from db import get_db_connection
 
 try:
     from utils.directory_configs import get_relative_path_for_db
@@ -34,16 +30,7 @@ department_bp = Blueprint(
     url_prefix='/departments'
 )
 
-def create_snippet(text, max_length=250, indicator="..."):
-    if not text or len(text) <= max_length:
-        return text, False
-    end_sentence = text.rfind('.', 0, max_length + 1)
-    if end_sentence > max_length * 0.7:
-        return text[:end_sentence + 1], True
-    end_space = text.rfind(' ', 0, max_length + 1)
-    if end_space > max_length * 0.7:
-         return text[:end_space] + indicator, True
-    return text[:max_length] + indicator, True
+from ..shared_utils import create_snippet
 
 def get_department_by_id(dept_id):
     department = None; conn = None; cursor = None
@@ -144,18 +131,11 @@ def get_conditions_by_department(dept_id, search_term=None):
             video_file_from_db = cond_data.get('condition_video_filename')
             cond_data['video_url'] = None # Initialize
             if video_file_from_db and current_app and 'UPLOAD_FOLDER_CONDITION_VIDEOS' in current_app.config and get_relative_path_for_db:
-                # Assuming video_file_from_db is already a path relative to static/uploads/
-                # e.g., uploads/condition_videos/video.mp4
-                # The get_relative_path_for_db might be redundant if db stores path correctly relative to static base for uploads
-                
-                # If video_file_from_db is just a filename (e.g., video.mp4) and needs full path construction
-                # actual_video_filename = os.path.basename(video_file_from_db)
-                # full_video_path = os.path.join(current_app.config['UPLOAD_FOLDER_CONDITION_VIDEOS'], actual_video_filename)
-                # relative_video_path_from_static_root = get_relative_path_for_db(full_video_path)
-
-                # If video_file_from_db IS the path relative to static folder (e.g., 'uploads/condition_videos/myvideo.mp4')
-                # which is what _save_file_generic should be storing:
-                cond_data['video_url'] = url_for('static', filename=video_file_from_db)
+                actual_video_filename = os.path.basename(video_file_from_db)
+                full_video_path = os.path.join(current_app.config['UPLOAD_FOLDER_CONDITION_VIDEOS'], actual_video_filename)
+                relative_video_path = get_relative_path_for_db(full_video_path)
+                if relative_video_path:
+                    cond_data['video_url'] = url_for('static', filename=relative_video_path)
             
             cond_data['name'] = cond_data.get('condition_name')
             desc = cond_data.get('description', '')

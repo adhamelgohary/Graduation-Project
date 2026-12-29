@@ -267,12 +267,26 @@ a:hover { color: var(--brand-primary-dark); }
   color: var(--text-secondary);
 }
 .user-profile .profile-image {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--surface-border);
   box-shadow: 0 0 0 2px #fff;
+}
+
+/* ── Normalized avatars (same size on every admin page) ──── */
+.avatar-sm, .doctor-avatar, .patient-avatar-sm {
+  width: 36px; height: 36px;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid #e2e8f0;
+}
+.avatar-initials-sm, .doctor-avatar-placeholder, .patient-initials-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #eff6ff; color: #2563eb;
+  font-weight: 700; font-size: .82rem;
+  border: 2px solid #e2e8f0; flex-shrink: 0;
 }
 
 /* ── Main Content ─────────────────────────────────────────── */

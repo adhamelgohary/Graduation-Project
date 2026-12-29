@@ -32,9 +32,8 @@
                 {# --- MODIFIED IMAGE SOURCE --- #}
                 {# Assumes doctor.profile_photo_url stores only the filename, and files are in 'static/uploads/profile_pics/' #}
                 {# doctor.profile_photo_url ALREADY CONTAINS "uploads/profile_pics/filename.ext" #}
-<img src="{{ url_for('static', filename=doctor.profile_photo_url) if doctor.profile_photo_url else url_for('static', filename='Admin_Portal/images/default_doctor_avatar.png') }}"
-     alt="Profile Picture" class="img-thumbnail rounded-circle mb-2"
-     style="width: 150px; height: 150px; object-fit: cover;">
+<img src="{{ url_for('static', filename=doctor.profile_photo_url) if doctor.profile_photo_url else url_for('static', filename='images/default_doctor.png') }}"
+     alt="Profile Picture" class="avatar-sm mb-2">
                 <h5>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h5>
                 <p class="text-muted">{{ doctor.email }}</p>
                  <p class="verification-{{ doctor.verification_status|lower|replace(' ', '_') }}">

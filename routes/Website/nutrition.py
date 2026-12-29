@@ -1,6 +1,7 @@
 # your_project/routes/Website/nutrition.py
 
 from flask import Blueprint, render_template, request, jsonify, abort, current_app, url_for
+from werkzeug.exceptions import HTTPException
 from db import get_db_connection
 import random
 import logging
@@ -182,6 +183,8 @@ def plan_details(plan_id):
         
         nutrition_specialists = get_nutrition_specialists() # Fetch specialists for this page too
             
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error fetching diet plan details for ID {plan_id}: {e}", exc_info=True)
         abort(500, description="Error retrieving diet plan details.")
@@ -230,7 +233,8 @@ def api_bot_chat():
     reply_text = ""
     reply_options = []
     next_state = state.copy() 
-    if action_type == "text_input" and action_value.lower() in ["hi", "hello", "menu", "start over"]:
+    action_text = str(action_value or "").lower()
+    if action_type == "text_input" and action_text in ["hi", "hello", "menu", "start over"]:
         next_state = {} 
         reply_text = "Hello! I'm your Nutrition Bot. How can I assist you today?"
         reply_options = [
@@ -306,11 +310,17 @@ def api_bot_chat():
             'weight_range': next_state.get('weight_range', 'none')
         }
         recommendation_response = _get_diet_plan_recommendations(recommendation_request_data)
+        weight_range_label = next_state.get('weight_range') or 'General'
+        if weight_range_label == 'none':
+            weight_range_label = 'General'
+        health_condition_label = next_state.get('health_condition') or 'General Wellness'
+        if health_condition_label == 'none':
+            health_condition_label = 'General Wellness'
         current_state_summary = (
             f"Finding plans for:\n"
             f"- Allergies: {', '.join(next_state.get('allergies', ['None'])) if next_state.get('allergies') else 'None'}\n"
-            f"- Weight Range: {next_state.get('weight_range', 'General')}\n"
-            f"- Health Condition: {next_state.get('health_condition', 'General Wellness').replace('_',' ').title()}"
+            f"- Weight Range: {weight_range_label}\n"
+            f"- Health Condition: {health_condition_label.replace('_',' ').title()}"
         )
         # The summary is not directly sent back as reply_text to avoid overwriting "Finding plans..."
         # Instead, it's constructed and can be used by the frontend if needed.

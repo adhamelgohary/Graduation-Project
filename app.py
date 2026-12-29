@@ -3,7 +3,9 @@ import time
 import logging
 from flask import Flask, redirect, url_for, render_template, request, g
 from flask_login import login_required, current_user
-from functools import wraps
+from werkzeug.exceptions import HTTPException
+
+from extensions import mail
 
 from utils.directory_configs import configure_directories
 from utils.template_helpers import register_template_helpers
@@ -11,6 +13,7 @@ from utils.logging_config import setup_logging, log_api_request, log_security_ev
 
 from routes.login import login_bp, init_login_manager
 from routes.register import register_bp
+from routes.password_reset import password_reset_bp
 
 from routes.Website.home import home_bp
 from routes.Website.department import department_bp
@@ -60,7 +63,21 @@ app.config["PERMANENT_SESSION_LIFETIME"] = int(
     os.environ.get("FLASK_SESSION_LIFETIME", 1800)
 )
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
+app.config["MAIL_SERVER"] = os.environ.get("MAIL_SERVER", "localhost")
+app.config["MAIL_PORT"] = int(os.environ.get("MAIL_PORT", 25))
+app.config["MAIL_USE_TLS"] = os.environ.get("MAIL_USE_TLS", "false").lower() in (
+    "true", "1", "t"
+)
+app.config["MAIL_USE_SSL"] = os.environ.get("MAIL_USE_SSL", "false").lower() in (
+    "true", "1", "t"
+)
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME")
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD")
+app.config["MAIL_DEFAULT_SENDER"] = os.environ.get(
+    "MAIL_DEFAULT_SENDER", "no-reply@healthguide.local"
+)
 
+mail.init_app(app)
 configure_directories(app)
 register_template_helpers(app)
 
@@ -70,6 +87,7 @@ init_login_manager(app)
 
 app.register_blueprint(login_bp)
 app.register_blueprint(register_bp)
+app.register_blueprint(password_reset_bp)
 app.register_blueprint(admin_main)
 app.register_blueprint(admin_management)
 app.register_blueprint(Doctors_Management)
@@ -133,6 +151,8 @@ def handle_not_found(e):
 
 @app.errorhandler(Exception)
 def handle_exception(e):
+    if isinstance(e, HTTPException):
+        return {"error": e.name}, e.code
     app.logger.exception(f"Unhandled exception: {e}")
     log_security_event(
         event_type="UNHANDLED_EXCEPTION",

@@ -527,6 +527,8 @@ def add_diet_plan():
         plan_sodium = validate_numeric(request.form.get('plan_sodium_mg'), "Plan Sodium", errors, required=False)
 
         if errors: 
+            for error in errors:
+                flash(error, "danger")
             form_data = request.form.to_dict()
             form_data['target_conditions_list'] = selected_conditions_list 
             form_data['is_public'] = is_public

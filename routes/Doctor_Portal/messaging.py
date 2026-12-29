@@ -7,6 +7,7 @@ from flask import (
 )
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
+from werkzeug.exceptions import HTTPException
 import os
 from db import get_db_connection
 from datetime import datetime
@@ -192,8 +193,7 @@ def get_chat_messages(chat_id, user_id, user_type, page, per_page):
         current_app.logger.error(f"Error fetching messages for chat {chat_id}: {e}"); result['authorized'] = False
     finally:
         if cursor: cursor.close()
-        # Close connection only if it wasn't successfully used by mark_messages (indicated by auth failure or exception)
-        if conn and conn.is_connected() and not result['authorized']:
+        if conn and conn.is_connected():
              conn.close()
     return result
 
@@ -283,9 +283,11 @@ def update_chat_status(chat_id, doctor_id, new_status):
         if rowcount > 0: return True, "Status updated."
         else: return False, "Chat not found or unauthorized."
     except Exception as e:
-        if conn: conn.rollback(); current_app.logger.error(f"Error updating status for chat {chat_id} by {doctor_id}: {e}"); return False, "Database error."
+        if conn: conn.rollback()
+        current_app.logger.error(f"Error updating status for chat {chat_id} by {doctor_id}: {e}")
+        return False, "Database error."
     finally:
-        if cursor: cursor.close();
+        if cursor: cursor.close()
         if conn and conn.is_connected(): conn.close()
 
 
@@ -488,6 +490,8 @@ def download_attachment(attachment_id):
     try:
         # Use send_from_directory for security
         return send_from_directory(directory, filename, as_attachment=True)
+    except HTTPException:
+        raise
     except FileNotFoundError:
          current_app.logger.warning(f"Attachment file not found on disk: {filename} in {directory}"); abort(404)
     except Exception as e:

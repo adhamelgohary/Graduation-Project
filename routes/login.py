@@ -118,7 +118,7 @@ def is_safe_url(target):
     # Disallow redirection to login, register, or logout pages to prevent loops or unintended behavior
     # Ensure your endpoint names are correct here
     disallowed_endpoints = ['login.login_route', 'login.logout_route']
-    if hasattr(current_app.blueprints.get('register'), 'register_route'): # Check if register blueprint and route exist
+    if current_app.blueprints.get('register') is not None:
         disallowed_endpoints.append('register.register_route')
 
     if is_safe:

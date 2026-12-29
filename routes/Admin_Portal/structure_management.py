@@ -5,7 +5,8 @@ import uuid
 from flask import (
     Blueprint, render_template, request, flash, redirect, url_for, current_app
 )
-from flask_login import login_required # Assuming you have an admin_required decorator or similar
+from flask_login import login_required, current_user
+from functools import wraps
 import mysql.connector
 from werkzeug.utils import secure_filename as werkzeug_secure_filename # Renamed for clarity
 from db import get_db_connection
@@ -31,16 +32,15 @@ structure_bp = Blueprint(
     template_folder='../../templates' # Adjust if your templates are elsewhere (e.g., ../templates/Admin_Portal/structure)
 )
 
-# --- Admin Check (Placeholder - implement your actual admin check) ---
-# from functools import wraps
-# def admin_required(f):
-#     @wraps(f)
-#     def decorated_function(*args, **kwargs):
-#         if not getattr(current_user, 'user_type', None) == 'admin':
-#             flash("You do not have permission to access this page.", "danger")
-#             return redirect(url_for('login.login_route')) # Or your main dashboard
-#         return f(*args, **kwargs)
-#     return decorated_function
+def admin_required(f):
+    @wraps(f)
+    @login_required
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or getattr(current_user, 'user_type', None) != 'admin':
+            flash("Access denied.", "danger")
+            return redirect(url_for('login.login_route'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 # --- File Handling Helper Functions ---
 
@@ -92,6 +92,8 @@ def get_all_departments():
     conn = None; cursor = None; departments = []
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT department_id, name, description, image_filename FROM departments ORDER BY name ASC")
         departments = cursor.fetchall()
@@ -100,7 +102,7 @@ def get_all_departments():
                 dept['image_url'] = url_for('static', filename=dept['image_filename'])
             else:
                 dept['image_url'] = url_for('static', filename='Admin_Portal/images/dept_placeholder.png')
-    except mysql.connector.Error as err:
+    except (mysql.connector.Error, ConnectionError) as err:
         current_app.logger.error(f"Error fetching all departments: {err}")
         flash("Error retrieving departments from database.", "danger")
     finally:
@@ -112,6 +114,8 @@ def get_all_specializations_with_dept_name():
     conn = None; cursor = None; specializations = []
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor(dictionary=True)
         query = """
             SELECT s.specialization_id, s.name, s.description, s.department_id, d.name as department_name
@@ -121,7 +125,7 @@ def get_all_specializations_with_dept_name():
         """
         cursor.execute(query)
         specializations = cursor.fetchall()
-    except mysql.connector.Error as err:
+    except (mysql.connector.Error, ConnectionError) as err:
         current_app.logger.error(f"Error fetching all specializations: {err}")
         flash("Error retrieving specializations from database.", "danger")
     finally:
@@ -133,6 +137,8 @@ def get_department(dept_id):
     conn = None; cursor = None; department = None
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT * FROM departments WHERE department_id = %s", (dept_id,))
         department = cursor.fetchone()
@@ -141,7 +147,7 @@ def get_department(dept_id):
                  department['image_url'] = url_for('static', filename=department['image_filename'])
              else:
                  department['image_url'] = url_for('static', filename='Admin_Portal/images/dept_placeholder.png')
-    except mysql.connector.Error as err:
+    except (mysql.connector.Error, ConnectionError) as err:
         current_app.logger.error(f"Error fetching department {dept_id}: {err}")
         flash(f"Error retrieving department {dept_id}.", "danger")
     finally:
@@ -154,10 +160,12 @@ def get_specialization(spec_id):
     conn = None; cursor = None; specialization = None
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT * FROM specializations WHERE specialization_id = %s", (spec_id,))
         specialization = cursor.fetchone()
-    except mysql.connector.Error as err:
+    except (mysql.connector.Error, ConnectionError) as err:
         current_app.logger.error(f"Error fetching specialization {spec_id}: {err}")
         flash(f"Error retrieving specialization {spec_id}.", "danger")
     finally:
@@ -169,7 +177,7 @@ def get_specialization(spec_id):
 
 @structure_bp.route('/')
 @login_required
-# @admin_required # Apply your admin check
+@admin_required
 def manage_structure():
     departments = get_all_departments()
     specializations = get_all_specializations_with_dept_name()
@@ -183,7 +191,7 @@ def manage_structure():
 
 @structure_bp.route('/departments/add', methods=['POST'])
 @login_required
-# @admin_required
+@admin_required
 def add_department():
     name = request.form.get('department_name', '').strip()
     description = request.form.get('department_description', '').strip() or None
@@ -233,6 +241,8 @@ def add_department():
 
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor()
         conn.autocommit = False
         cursor.execute(
@@ -267,7 +277,7 @@ def add_department():
 
 @structure_bp.route('/departments/<int:dept_id>/edit', methods=['GET', 'POST'])
 @login_required
-# @admin_required
+@admin_required
 def edit_department(dept_id):
     conn = None; cursor = None
     
@@ -332,6 +342,8 @@ def edit_department(dept_id):
 
         try:
             conn = get_db_connection()
+            if not conn:
+                raise ConnectionError("Database connection failed.")
             cursor = conn.cursor()
             conn.autocommit = False
             cursor.execute(
@@ -383,7 +395,7 @@ def edit_department(dept_id):
 
 @structure_bp.route('/departments/<int:dept_id>/delete', methods=['POST'])
 @login_required
-# @admin_required
+@admin_required
 def delete_department(dept_id):
     conn = None; cursor = None
     department_data = get_department(dept_id) # Fetch before delete to get image filename
@@ -391,6 +403,8 @@ def delete_department(dept_id):
 
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor()
         conn.autocommit = False
         
@@ -433,7 +447,7 @@ def delete_department(dept_id):
 # --- Specialization Routes (No file handling, largely unchanged) ---
 @structure_bp.route('/specializations/add', methods=['POST'])
 @login_required
-# @admin_required
+@admin_required
 def add_specialization():
     name = request.form.get('specialization_name', '').strip()
     description = request.form.get('specialization_description', '').strip() or None
@@ -453,6 +467,8 @@ def add_specialization():
     conn = None; cursor = None
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor()
         conn.autocommit = False
         cursor.execute(
@@ -461,6 +477,9 @@ def add_specialization():
         )
         conn.commit()
         flash(f"Specialization '{name}' added successfully.", "success")
+    except ConnectionError as conn_err:
+        current_app.logger.error(f"Error adding specialization: {conn_err}")
+        flash("Database connection error. Please try again later.", "danger")
     except mysql.connector.Error as err:
         if conn: conn.rollback()
         current_app.logger.error(f"Error adding specialization: {err}")
@@ -479,7 +498,7 @@ def add_specialization():
 
 @structure_bp.route('/specializations/<int:spec_id>/edit', methods=['GET', 'POST'])
 @login_required
-# @admin_required
+@admin_required
 def edit_specialization(spec_id):
     conn = None; cursor = None
     
@@ -508,6 +527,8 @@ def edit_specialization(spec_id):
 
         try:
             conn = get_db_connection()
+            if not conn:
+                raise ConnectionError("Database connection failed.")
             cursor = conn.cursor()
             conn.autocommit = False
             cursor.execute(
@@ -516,8 +537,16 @@ def edit_specialization(spec_id):
                    WHERE specialization_id = %s""",
                 (name, description, department_id, spec_id)
             )
+            if cursor.rowcount == 0:
+                if conn: conn.rollback()
+                flash("Specialization not found or no changes were made.", "warning")
+                return redirect(url_for('.manage_structure') + '#specializations-section')
             conn.commit()
             flash(f"Specialization '{name}' updated successfully.", "success")
+            return redirect(url_for('.manage_structure') + '#specializations-section')
+        except ConnectionError as conn_err:
+            current_app.logger.error(f"Error updating specialization {spec_id}: {conn_err}")
+            flash("Database connection error. Please try again later.", "danger")
             return redirect(url_for('.manage_structure') + '#specializations-section')
         except mysql.connector.Error as err:
             if conn: conn.rollback()
@@ -551,19 +580,25 @@ def edit_specialization(spec_id):
 
 @structure_bp.route('/specializations/<int:spec_id>/delete', methods=['POST'])
 @login_required
-# @admin_required
+@admin_required
 def delete_specialization(spec_id):
     conn = None; cursor = None
     try:
         conn = get_db_connection()
+        if not conn:
+            raise ConnectionError("Database connection failed.")
         cursor = conn.cursor()
         conn.autocommit = False
         cursor.execute("DELETE FROM specializations WHERE specialization_id = %s", (spec_id,))
-        conn.commit()
         if cursor.rowcount > 0:
+            conn.commit()
             flash("Specialization deleted successfully.", "success")
         else:
+            if conn: conn.rollback()
             flash("Specialization not found or already deleted.", "warning")
+    except ConnectionError as conn_err:
+        current_app.logger.error(f"Error deleting specialization {spec_id}: {conn_err}")
+        flash("Database connection error. Please try again later.", "danger")
     except mysql.connector.Error as err:
         if conn: conn.rollback()
         current_app.logger.error(f"Error deleting specialization {spec_id}: {err}")

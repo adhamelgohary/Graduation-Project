@@ -330,9 +330,10 @@ def edit_food_item(item_id):
             cursor.execute(sql, params)
 
             if cursor.rowcount == 0:
-                 # This might mean the item was deleted between GET/POST or no change was made
                  current_app.logger.warning(f"Food item edit for ID {item_id} affected 0 rows.")
-                 # Don't necessarily flash error, maybe no change was intended
+                 if conn: conn.rollback()
+                 flash("Food item not found or no changes were made.", "warning")
+                 return redirect(url_for('.list_food_items'))
 
             conn.commit()
             flash(f"Food item '{item_name}' updated successfully.", "success")

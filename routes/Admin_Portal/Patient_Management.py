@@ -130,7 +130,7 @@ def index():
         if not connection or not connection.is_connected():
             current_app.logger.error("Index: Database connection failed.")
             flash("Database connection error.", "danger")
-            return render_template('Admin_Portal/Patients/manage_patients.html', patients=[], page=1, total_pages=0, total_items=0, search_term=search_term, sort_by=sort_by, sort_order=sort_order)
+            return render_template('Admin_Portal/Patients/manage_patients.html', patients=[], page=page, total_pages=0, per_page=PER_PAGE_PATIENTS, total_items=0, search_term=search_term, sort_by=sort_by, sort_order=sort_order)
 
         cursor = connection.cursor(dictionary=True)
         
@@ -719,9 +719,13 @@ def delete_patient_form(patient_id):
     if current_user.user_type != "admin":
         flash("Access denied", "danger")
         return redirect(url_for('login.login_route')) # Use your actual login route
+    flash_count_before = len(session.get('_flashes', []))
     patient = get_patient_base_info(patient_id)
     if not patient:
-        flash("Patient not found", "danger"); return redirect(url_for('patient_management.index'))
+        new_flashes = session.get('_flashes', [])[flash_count_before:]
+        if not any(category in ("danger", "warning") for category, _ in new_flashes):
+            flash("Patient not found", "danger")
+        return redirect(url_for('patient_management.index'))
     return render_template('Admin_Portal/Patients/delete_confirmation.html', patient=patient)
 
 

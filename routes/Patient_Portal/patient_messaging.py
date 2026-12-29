@@ -114,38 +114,27 @@ def get_chat_messages_for_patient(chat_id, patient_user_id, page, per_page):
 
 def mark_messages_as_read_pm(chat_id, reader_user_id, db_connection):
     cursor = None
+    original_autocommit = None
     log = current_app.logger if has_app_context() else module_logger
     try:
         if not db_connection or not db_connection.is_connected():
             log.error("Mark messages read (patient) failed: Invalid DB connection provided.")
             return False
-        
-        # Ensure autocommit is suitable or manage transaction explicitly if needed for this operation
-        # For a single UPDATE, if autocommit is True on the passed connection, it's fine.
-        # If autocommit is False, the caller of mark_messages_as_read_pm or this function needs to commit.
-        # Here, we assume the passed db_connection might have autocommit=False, so we commit.
 
-        original_autocommit = db_connection.autocommit # Store original state
-        db_connection.autocommit = True # Temporarily set to True for this simple update
+        original_autocommit = db_connection.autocommit
+        db_connection.autocommit = True
 
         cursor = db_connection.cursor()
         query = "UPDATE chat_messages SET read_at = NOW() WHERE chat_id = %s AND sender_id != %s AND sender_type = 'doctor' AND read_at IS NULL"
         cursor.execute(query, (chat_id, reader_user_id))
-        
-        # No explicit commit needed if autocommit was set to True for this operation
-        # if cursor.rowcount > 0 and not db_connection.autocommit: # CORRECTED: access as attribute
-        #     db_connection.commit() # This commit would apply if autocommit was False
-
-        db_connection.autocommit = original_autocommit # Restore original autocommit state
-
         return True
     except Exception as e:
         log.error(f"Error marking messages as read (patient) chat {chat_id}, user {reader_user_id}: {e}", exc_info=True)
-        # Do not rollback here, let the caller handle its connection's transaction state if necessary
         return False
     finally:
+        if original_autocommit is not None and db_connection is not None:
+            db_connection.autocommit = original_autocommit
         if cursor: cursor.close()
-        # The passed-in db_connection is managed (closed) by its original creator/caller.
 
 def add_message_from_patient(chat_id, patient_id, message_text):
     conn = None; cursor = None

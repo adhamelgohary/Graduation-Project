@@ -1,9 +1,10 @@
 # your_project/routes/api/user_alerts.py (or in an existing API blueprint)
 from flask import Blueprint, jsonify
 from flask_login import login_required, current_user
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from db import get_db_connection # Adjust import
 import logging # Import logging
+import mysql.connector
 
 # Configure logger for this module
 logger = logging.getLogger(__name__)
@@ -25,12 +26,12 @@ def format_time_left(td):
         parts.append(f"{days} day{'s' if days > 1 else ''}")
     if hours > 0:
         parts.append(f"{hours} hour{'s' if hours > 1 else ''}")
-    if minutes > 0 or (not parts and hours == 0 and days == 0) : # Show minutes if it's the only unit or if < 1hr
+    if minutes > 0:
         parts.append(f"{minutes} min{'s' if minutes > 1 else ''}")
-    
-    if not parts: # Less than a minute
+
+    if not parts:
         return "Soon"
-        
+
     return ", ".join(parts) + " left"
 
 
@@ -42,9 +43,14 @@ def upcoming_appointments_alert():
     alerts = []
     now = datetime.now()
     in_24_hours = now + timedelta(hours=24)
+    if getattr(current_user, 'user_type', None) not in ('patient', 'doctor'):
+        return jsonify({"upcoming_alerts": []})
 
     try:
         conn = get_db_connection()
+        if not conn:
+            logger.error("Database connection failed for upcoming appointment alerts.")
+            return jsonify({"error": "Database error"}), 500
         cursor = conn.cursor(dictionary=True)
 
         # Base query to select necessary fields
@@ -69,12 +75,9 @@ def upcoming_appointments_alert():
         if current_user.user_type == 'patient':
             query = query_base + " AND a.patient_id = %s ORDER BY a.appointment_date, a.start_time ASC"
             params.append(current_user.id)
-        elif current_user.user_type == 'doctor':
+        else:
             query = query_base + " AND a.doctor_id = %s ORDER BY a.appointment_date, a.start_time ASC"
             params.append(current_user.id)
-        else:
-            # Admins or other types might not need this alert, or need a different one
-            return jsonify({"upcoming_alerts": []})
 
         cursor.execute(query, tuple(params))
         appointments = cursor.fetchall()

@@ -9,12 +9,7 @@ import secrets # For secure token generation
 
 # --- Flask-Mail Imports ---
 from flask_mail import Message
-# Import the 'mail' instance created and initialized in app.py
-try:
-    from app import mail # Assumes your main Flask app instance is in app.py
-except ImportError:
-    mail = None
-    print("WARNING: Could not import 'mail' object from main app. Email sending will fail.")
+from extensions import mail
 
 
 password_reset_bp = Blueprint('password_reset', __name__, template_folder="../templates")
@@ -89,6 +84,7 @@ def request_reset_route():
 
         connection = None
         cursor = None
+        user_id_log = "N/A"
         try:
             connection = get_db_connection()
             if not connection or not connection.is_connected():

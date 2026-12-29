@@ -2,7 +2,7 @@
 
 from flask import (
     Blueprint, render_template, request, flash, redirect, url_for,
-    current_app, abort, get_flashed_messages
+    current_app, abort, session
 )
 from flask_login import login_required, current_user
 from db import get_db_connection
@@ -596,7 +596,11 @@ def view_history():
     finally:
         if cursor: cursor.close()
         if conn and conn.is_connected(): conn.close()
-    if not paginated_history and page == 1 and not get_flashed_messages(category_filter=["warning", "danger"]):
+    has_error_flash = any(
+        category in ("warning", "danger")
+        for category, _ in session.get("_flashes", [])
+    )
+    if not paginated_history and page == 1 and not has_error_flash:
         flash(f"No medical history items found for {current_user.first_name}.", "info")
     return render_template('Patient_Portal/MedicalInfo/view_history.html', 
                            history=paginated_history, current_page=page, total_pages=total_pages,

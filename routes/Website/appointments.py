@@ -417,6 +417,7 @@ def schedule_appointment_datetime(doctor_id):
             original_appointment_id_from_form = int(form_data.get('original_appointment_id'))
         except ValueError:
             current_app.logger.warning(f"Invalid original_appointment_id: {form_data.get('original_appointment_id')}")
+    form_data.pop('original_appointment_id', None)
 
     errors = []
     location_id, appointment_type_id = None, None
@@ -659,7 +660,7 @@ def get_appointments_for_user(user_id, user_type):
             appt['display_date'] = appt['appointment_date'].strftime('%Y-%m-%d')
             appt['display_time'] = format_time_for_display(appt['start_time'])
             appt['status_badge_class'] = map_status_to_badge_class(appt['status'])
-            appt['appointment_type_display'] = appt.get('appointment_type_name', 'N/A')
+            appt['appointment_type_display'] = appt.get('appointment_type_name') or 'N/A'
             if appt['appointment_date'] >= today_date_obj and appt['status'] not in ['completed', 'canceled', 'no-show', 'rescheduled']:
                 appt['category'] = 'upcoming'
             else:

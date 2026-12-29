@@ -110,7 +110,7 @@ def get_all_departments():
     return departments
 
 
-def get_doctor_details(doctor_id):
+def get_doctor_details(doctor_id, with_error=False):
     connection = None; cursor = None; doctor_data = None
     try:
         connection = get_db_connection()
@@ -135,7 +135,8 @@ def get_doctor_details(doctor_id):
         """
         cursor.execute(query, (doctor_id,))
         doctor_data = cursor.fetchone()
-        if not doctor_data: return None
+        if not doctor_data:
+            return (None, None) if with_error else None
 
         if not doctor_data.get('profile_photo_url'): # Ensure None if empty for template logic
             doctor_data['profile_photo_url'] = None
@@ -146,10 +147,10 @@ def get_doctor_details(doctor_id):
             doctor_data['license_expiration_formatted'] = doctor_data['license_expiration'].strftime('%Y-%m-%d')
         else:
             doctor_data['license_expiration_formatted'] = ''
-        return doctor_data
+        return (doctor_data, None) if with_error else doctor_data
     except Exception as e:
         current_app.logger.error(f"Error fetching doctor details for {doctor_id}: {e}")
-        return None
+        return (None, str(e)) if with_error else None
     finally:
         if cursor: cursor.close()
         if connection and connection.is_connected(): connection.close()
@@ -269,9 +270,10 @@ def index():
 def view_doctor(doctor_id):
     if current_user.user_type != "admin":
         flash("Access denied", "danger"); return redirect(url_for('login.login_route'))
-    doctor = get_doctor_details(doctor_id)
+    doctor, details_error = get_doctor_details(doctor_id, with_error=True)
     if not doctor:
-        flash("Doctor not found.", "danger"); return redirect(url_for('Doctors_Management.index'))
+        flash("Error loading doctor details." if details_error else "Doctor not found.", "danger")
+        return redirect(url_for('Doctors_Management.index'))
     
     doc_types_for_upload = get_enum_values('doctor_documents', 'document_type')
 
@@ -550,9 +552,10 @@ def edit_doctor(doctor_id):
     all_departments = get_all_departments() 
 
     if request.method == 'GET':
-        doctor_for_render = get_doctor_details(doctor_id) 
+        doctor_for_render, details_error = get_doctor_details(doctor_id, with_error=True)
         if not doctor_for_render:
-             flash("Doctor not found.", "danger"); return redirect(url_for('Doctors_Management.index'))
+             flash("Error loading doctor details." if details_error else "Doctor not found.", "danger")
+             return redirect(url_for('Doctors_Management.index'))
         doctor_for_render.pop('new_password', None)
         doctor_for_render.pop('confirm_password', None)
         return render_template('Admin_Portal/Doctors/edit_doctor.html',
@@ -561,9 +564,10 @@ def edit_doctor(doctor_id):
                                specializations=all_specializations, departments=all_departments,
                                verification_statuses=verification_statuses_list)
 
-    current_doctor_data = get_doctor_details(doctor_id)
+    current_doctor_data, details_error = get_doctor_details(doctor_id, with_error=True)
     if not current_doctor_data:
-        flash("Doctor not found.", "danger"); return redirect(url_for('Doctors_Management.index'))
+        flash("Error loading doctor details." if details_error else "Doctor not found.", "danger")
+        return redirect(url_for('Doctors_Management.index'))
 
     form_data_for_render = request.form.to_dict()
     form_data_for_render.update({
@@ -711,6 +715,8 @@ def edit_doctor(doctor_id):
 
     except (mysql.connector.Error, ConnectionError, ValueError, RuntimeError) as err: 
         if connection and connection.is_connected(): connection.rollback()
+        if isinstance(err, ValueError) and "conflict" in str(err).lower():
+            return redirect(url_for('Doctors_Management.edit_doctor', doctor_id=doctor_id))
         if isinstance(err, ValueError) and "conflict" not in str(err).lower(): 
             flash(str(err), "danger")
         elif not isinstance(err, ValueError): 
@@ -854,7 +860,7 @@ def delete_doctor_document(document_id):
 
         if not doc_info: 
             flash("Document not found or does not belong to a doctor.", "danger")
-            raise ValueError("Document not found or invalid.")
+            return redirect(url_for('Doctors_Management.index'))
         
         doctor_id_redirect = doc_info['doctor_id']
         # No need to check user_type here again if query joins correctly.

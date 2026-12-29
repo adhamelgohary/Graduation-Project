@@ -11,11 +11,7 @@ _project_root_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..
 if _project_root_path not in sys.path:
     sys.path.append(_project_root_path)
 
-try:
-    from db import get_db_connection
-except ImportError:
-    print("CRITICAL ERROR: Cannot import db.py from disease_info.py.", file=sys.stderr)
-    def get_db_connection(): return None
+from db import get_db_connection
 
 try:
     from utils.directory_configs import get_relative_path_for_db
@@ -34,16 +30,7 @@ def split_text_to_list(text_content):
         items.extend(part for part in parts if part)
     return items
 
-def create_snippet(text, max_length=250, indicator="..."):
-    if not text or len(text) <= max_length:
-        return text, False 
-    end_sentence = text.rfind('.', 0, max_length + 1)
-    if end_sentence > max_length * 0.6:
-        return text[:end_sentence + 1], True
-    end_space = text.rfind(' ', 0, max_length + 1)
-    if end_space > max_length * 0.6: 
-        return text[:end_space] + indicator, True
-    return text[:max_length] + indicator, True
+from ..shared_utils import create_snippet
 # --- End Helper Functions ---
 
 

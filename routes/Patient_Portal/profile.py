@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 import os
 from db import get_db_connection
 from utils.auth_helpers import check_patient_authorization # Import the helper
+from routes.shared_utils import resize_avatar_image
 import mysql.connector
 
 # Define Blueprint
@@ -24,7 +25,10 @@ patient_profile_bp = Blueprint(
 def allowed_profile_pic(filename):
     default_extensions = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
     allowed_extensions = current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', default_extensions)
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_extensions
+    if not filename or '.' not in filename:
+        return False
+    base, _, extension = filename.rpartition('.')
+    return bool(base) and extension.lower() in allowed_extensions
 
 def save_profile_picture(file, user_id):
     upload_folder = current_app.config.get('UPLOAD_FOLDER_PROFILE')
@@ -48,6 +52,7 @@ def save_profile_picture(file, user_id):
         
         try:
             file.save(filepath_absolute)
+            resize_avatar_image(filepath_absolute)
             current_app.logger.info(f"Profile picture saved to: {filepath_absolute}")
 
             relative_db_path = None
